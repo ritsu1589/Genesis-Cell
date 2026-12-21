@@ -495,6 +495,18 @@ body.admin-screen .admin{display:block}
   letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;margin-top:2px}
 .st-aguardando_pagamento{background:var(--amber-bg);color:var(--amber)}
 .st-erro_pagamento{background:#fbeae6;color:var(--red)}
+.st-encerrado{background:#eef3f9;color:var(--mut)}
+.order-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.btn-charge-wa{background:#25d366;color:#07351a;font-weight:800;font-size:13.5px;
+  padding:11px 16px;border-radius:11px;min-height:44px;white-space:nowrap}
+.btn-charge-wa:active{transform:scale(.97)}
+.pix-wait-info{display:inline-block;margin-top:7px;background:var(--amber-bg);color:#7a5205;
+  font-size:12.5px;font-weight:800;border-radius:999px;padding:5px 11px;line-height:1.4}
+.pix-wait-info b{color:#4d3403}
+.pix-expired-info{display:inline-block;margin-top:7px;background:#eef3f9;color:var(--mut);
+  font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 11px;line-height:1.4}
+.pix-no-whats{font-size:12px;font-weight:700;color:var(--red);text-align:right;line-height:1.4}
+@media(max-width:560px){.order-actions{align-items:stretch;width:100%}.btn-charge-wa{width:100%}.pix-no-whats{text-align:left}}
 </style>
 </head>
 <body class="locked">
@@ -647,7 +659,7 @@ body.admin-screen .admin{display:block}
 
   <section class="admin-sec">
     <h2>Pedidos</h2>
-    <p class="sec-sub">Pedidos dos técnicos aprovados, com a forma de pagamento de cada um. Avança o status conforme separa e entrega.</p>
+    <p class="sec-sub">Pedidos dos técnicos aprovados, com a forma de pagamento de cada um. Avança o status conforme separa e entrega. Pedido <b>aguardando Pix</b> pode ser cobrado no WhatsApp do técnico e é <b>encerrado automaticamente em 24h</b> se o pagamento não cair.</p>
     <div id="adminOrders"></div>
   </section>
 
@@ -2067,6 +2079,58 @@ function fmtData(iso){
   if(isNaN(d))return '';
   return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 }
+/* pedido aguardando Pix: cobra no WhatsApp e encerra sozinho em 24h */
+var PIX_EXPIRY_MS=24*60*60*1000;
+var pixExpireWarned={};
+function orderAgeMs(o){
+  var t=o&&o.created_at?new Date(o.created_at).getTime():NaN;
+  return isNaN(t)?null:Date.now()-t;
+}
+function fmtDuracao(ms){
+  if(ms==null||isNaN(ms))return '';
+  var min=Math.max(0,Math.round(ms/60000));
+  if(min<1)return 'menos de 1 min';
+  if(min<60)return min+' min';
+  var h=Math.floor(min/60),m=min%60;
+  if(h<24)return h+' h'+(m?' '+m+' min':'');
+  var d=Math.floor(h/24),rh=h%24;
+  return d+(d===1?' dia':' dias')+(rh?' '+rh+' h':'');
+}
+function orderTecnico(o){
+  for(var i=0;i<adminTechs.length;i++)if(adminTechs[i].id===o.tecnico_id)return adminTechs[i];
+  var t=o.itens&&o.itens.tecnico;
+  return t?{nome:t.nome||'',loja:t.loja||'',whatsapp:t.whatsapp||''}:null;
+}
+function whatsDigits(raw){
+  var d=String(raw||'').replace(/\D/g,'');
+  if(d.length>=12&&d.indexOf('55')===0)return d;
+  if(d.length>=10)return '55'+d;
+  return '';
+}
+function expireOldPixOrders(){
+  var vencidos=adminOrders.filter(function(o){
+    var age=orderAgeMs(o);
+    return o.status==='aguardando_pagamento'&&age!=null&&age>PIX_EXPIRY_MS;
+  });
+  if(!vencidos.length)return Promise.resolve(0);
+  return Promise.all(vencidos.map(function(o){
+    return restUpdate('pedidos','id=eq.'+encodeURIComponent(o.id),{status:'encerrado'})
+      .then(function(){o.status='encerrado';return true})
+      .catch(function(){return false});
+  })).then(function(results){
+    var ok=results.filter(Boolean).length;
+    if(ok)toast(ok===1
+      ?'1 pedido aguardando Pix há mais de 24h foi encerrado automaticamente.'
+      :ok+' pedidos aguardando Pix há mais de 24h foram encerrados automaticamente.');
+    vencidos.forEach(function(o){
+      if(o.status==='aguardando_pagamento'&&!pixExpireWarned[o.id]){
+        pixExpireWarned[o.id]=true;
+        toast('Pedido #'+o.id+' passou de 24h aguardando Pix, mas não consegui encerrar no servidor agora.');
+      }
+    });
+    return ok;
+  });
+}
 function loadAdminData(){
   return Promise.all([
     restSelect('tecnicos','select=*&order=created_at.desc'),
@@ -2074,6 +2138,7 @@ function loadAdminData(){
     loadParts()
   ]).then(function(r){
     adminTechs=r[0]||[];adminOrders=r[1]||[];
+    return expireOldPixOrders();
   });
 }
 function renderAdminLoading(){
@@ -2110,6 +2175,7 @@ function orderTecnicoTexto(o){
   return 'Técnico';
 }
 var ORDER_FLOW={'aguardando_pagamento':{next:null,label:'',chip:'Aguardando pagamento Pix'},
+  'encerrado':{next:null,label:'',chip:'Encerrado — Pix não concluído em 24h'},
   'pago':{next:'separando',label:'Separar peças',chip:'PAGO no Pix'},
   'erro_pagamento':{next:null,label:'',chip:'Erro no pagamento'},
   'novo':{next:'separando',label:'Separar peças',chip:'Novo'},
@@ -2139,18 +2205,56 @@ function renderAdmin(){
       '<div class="user-btns">'+btns+'</div></div>';
   }).join(''):'<p style="color:var(--mut);font-size:14px;padding:10px 0">Nenhum técnico cadastrado ainda. Quando alguém se cadastrar pelo site, aparece aqui pra aprovar.</p>';
 
-  $('adminOrders').innerHTML=adminOrders.length?adminOrders.map(function(o){
-    var flow=ORDER_FLOW[o.status]||{next:null,label:'',chip:o.status};
-    return '<div class="order-row"><div class="order-mid"><b>Pedido #'+esc(o.id)+' · '+esc(orderTecnicoTexto(o))+'</b>'+
-      '<p>'+orderItensTexto(o)+'<br>Pagamento: <b style="color:var(--ink)">'+esc(o.pagamento||'—')+'</b>'+
-      '<br>'+esc(fmtData(o.created_at))+' · <b style="color:var(--ink)">'+esc(flow.chip)+'</b></p></div>'+
-      '<span class="order-total">'+money(o.total)+'</span>'+
-      (flow.next?'<button class="btn-approve" data-advance="'+esc(o.id)+'">'+esc(flow.label)+'</button>'
-        :'<span class="st st-'+esc(o.status)+'">'+esc(flow.chip)+'</span>')+
-      '</div>';
-  }).join(''):'<p style="color:var(--mut);font-size:14px;padding:10px 0">Nenhum pedido ainda. Os pedidos dos técnicos aprovados aparecem aqui.</p>';
+  renderAdminOrders();
   renderAdminParts();
 }
+function pixWaitHtml(o){
+  var age=orderAgeMs(o);
+  if(o.status==='aguardando_pagamento'){
+    if(age==null)return '<br><span class="pix-wait-info">Aguardando Pix · encerra automaticamente em <b>24h</b> se o pagamento não cair</span>';
+    var restam=PIX_EXPIRY_MS-age;
+    return '<br><span class="pix-wait-info">Aguardando Pix há <b>'+esc(fmtDuracao(age))+'</b> · '+
+      (restam>0?'encerra em <b>'+esc(fmtDuracao(restam))+'</b> se o pagamento não cair'
+               :'<b>prazo de 24h vencido</b> — encerrando automaticamente')+'</span>';
+  }
+  if(o.status==='encerrado'){
+    return '<br><span class="pix-expired-info">Encerrado automaticamente — Pix não concluído em 24h</span>';
+  }
+  return '';
+}
+function renderAdminOrders(){
+  $('adminOrders').innerHTML=adminOrders.length?adminOrders.map(function(o){
+    var flow=ORDER_FLOW[o.status]||{next:null,label:'',chip:o.status};
+    var actions='';
+    if(flow.next){
+      actions='<button class="btn-approve" data-advance="'+esc(o.id)+'">'+esc(flow.label)+'</button>';
+    }else if(o.status==='aguardando_pagamento'){
+      var tec=orderTecnico(o);
+      var hasWhats=!!whatsDigits(tec&&tec.whatsapp);
+      actions='<span class="st st-aguardando_pagamento">'+esc(flow.chip)+'</span>'+
+        '<button class="btn-charge-wa" data-charge="'+esc(o.id)+'" type="button">Cobrar no WhatsApp</button>'+
+        (hasWhats?'':'<span class="pix-no-whats">Sem WhatsApp cadastrado<br>pra esse técnico</span>');
+    }else{
+      actions='<span class="st st-'+esc(o.status)+'">'+esc(flow.chip)+'</span>';
+    }
+    return '<div class="order-row"><div class="order-mid"><b>Pedido #'+esc(o.id)+' · '+esc(orderTecnicoTexto(o))+'</b>'+
+      '<p>'+orderItensTexto(o)+'<br>Pagamento: <b style="color:var(--ink)">'+esc(o.pagamento||'—')+'</b>'+
+      '<br>'+esc(fmtData(o.created_at))+' · <b style="color:var(--ink)">'+esc(flow.chip)+'</b>'+pixWaitHtml(o)+'</p></div>'+
+      '<span class="order-total">'+money(o.total)+'</span>'+
+      '<div class="order-actions">'+actions+'</div>'+
+      '</div>';
+  }).join(''):'<p style="color:var(--mut);font-size:14px;padding:10px 0">Nenhum pedido ainda. Os pedidos dos técnicos aprovados aparecem aqui.</p>';
+}
+/* com o painel aberto, a contagem anda e o vencimento de 24h encerra sozinho */
+setInterval(function(){
+  if(!document.body.classList.contains('admin-screen'))return;
+  var temVencido=adminOrders.some(function(o){
+    var age=orderAgeMs(o);
+    return o.status==='aguardando_pagamento'&&age!=null&&age>PIX_EXPIRY_MS;
+  });
+  if(temVencido)expireOldPixOrders().then(renderAdminOrders);
+  else if(adminOrders.some(function(o){return o.status==='aguardando_pagamento'}))renderAdminOrders();
+},60000);
 function renderAdminParts(){
   var cats=[{id:'todas',label:'Todas'}],seen={};
   PARTS.forEach(function(p){
@@ -2293,6 +2397,21 @@ $('admin').addEventListener('click',function(e){
   }else if(b.dataset.unblock){
     busy(b,true,'Desbloqueando…');
     setTechStatus(b.dataset.unblock,'aprovado',techName(b.dataset.unblock)+' desbloqueado e aprovado.');
+  }else if(b.dataset.charge){
+    var cid=b.dataset.charge,cord=null;
+    adminOrders.forEach(function(o){if(String(o.id)===String(cid))cord=o});
+    if(!cord)return;
+    var tec=orderTecnico(cord);
+    var phone=whatsDigits(tec&&tec.whatsapp);
+    if(!phone){
+      toast('Esse técnico não tem WhatsApp cadastrado — não dá pra cobrar por mensagem. Confere o cadastro dele aqui no painel.');
+      return;
+    }
+    var primeiroNome=((tec&&tec.nome)||'').trim().split(/\s+/)[0]||'tudo bem';
+    var msg='Olá, '+primeiroNome+'! Vi que teu pedido #'+cord.id+' na Gênesis Cell ficou aguardando o Pix ('+money(cord.total)+'). '+
+      'Aconteceu algum problema pra concluir? Se precisar, te mando o código de novo. '+
+      'Lembrando que o pedido é encerrado automaticamente em 24h se o pagamento não cair.';
+    window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener');
   }else if(b.dataset.advance){
     var oid=b.dataset.advance,ord=null;
     adminOrders.forEach(function(o){if(String(o.id)===String(oid))ord=o});
