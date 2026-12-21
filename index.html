@@ -399,6 +399,7 @@ body.admin-screen .admin{display:block}
 .pay-ico{flex:none;width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;
   font-weight:800;font-size:14px}
 .pay-ico.cash{background:#eaf2e0;color:var(--ok)}
+.pay-ico.pix{background:#2fa89c;color:#fff}
 .pay-ico.card{background:#0b1220;color:#fff}
 .pay-opt .pay-txt{flex:1;min-width:0}
 .pay-opt .pay-txt b{font-size:15px;display:block}
@@ -790,7 +791,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
 
   <section class="admin-sec">
     <h2>Pedidos</h2>
-    <p class="sec-sub">Pedidos dos técnicos aprovados. <b>Pagamento pessoal</b> (dinheiro ou cartão) já <b>reserva o estoque</b> ao fechar: quando o técnico buscar/receber e pagar, toca em <b>Confirmar entrega e pagamento</b> pra encerrar a venda. <b>Cancelar</b> devolve o estoque na hora. A reserva <b>encerra sozinha em 24h</b> se nada acontecer.</p>
+    <p class="sec-sub">Pedidos dos técnicos aprovados. <b>Pix</b> (QR que o técnico autoriza no banco dele) baixa o estoque quando o pagamento confirma. <b>Pagamento pessoal</b> (dinheiro ou cartão) já <b>reserva o estoque</b> ao fechar: quando o técnico buscar/receber e pagar, toca em <b>Confirmar entrega e pagamento</b> pra encerrar a venda. <b>Cancelar</b> devolve o estoque na hora. A reserva <b>encerra sozinha em 24h</b> se nada acontecer.</p>
     <div id="adminOrders"></div>
   </section>
 
@@ -951,11 +952,21 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <section class="sec">
       <h3>Pagamento</h3>
       <div class="pay-opts" id="payOpts" role="radiogroup" aria-label="Forma de pagamento">
+        <button class="pay-opt" type="button" data-pay="pix" role="radio" aria-checked="false">
+          <span class="pay-ico pix" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2" transform="rotate(45 12 12)"/></svg></span>
+          <span class="pay-txt"><b>Pix</b><span>QR ou copia e cola — tu autoriza no app do teu banco</span></span>
+          <span class="pay-radio"></span>
+        </button>
         <button class="pay-opt on" type="button" data-pay="pessoal" role="radio" aria-checked="true">
           <span class="pay-ico cash"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>
           <span class="pay-txt"><b>Pagamento pessoal</b><span id="pessoalOptSub">Dinheiro ou cartão, na entrega ou na retirada</span></span>
           <span class="pay-radio"></span>
         </button>
+      </div>
+
+      <div class="pay-panel" id="panelPix" hidden>
+        <p>Ao fechar, aparece um <b>QR Code Pix</b> (com copia e cola) do valor das peças. Tu escaneia e <b>autoriza no app do teu banco</b> — é um pagamento único, feito por ti: <b>nada é debitado automaticamente</b> e não fica nenhum débito recorrente na tua conta.</p>
+        <p id="pixFeeHint" style="margin-top:8px" hidden>A taxa do motoboy (<b>R$ 5,00</b>) não entra no Pix: tu paga ela <b>na entrega</b>, em dinheiro ou cartão.</p>
       </div>
 
       <div class="pay-panel" id="panelPessoal">
@@ -1013,11 +1024,31 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
   </div>
 </div>
 
+<!-- modal Pix da venda: QR/copia-e-cola manual, autorizado no banco -->
+<div class="modal" id="pixModal" role="dialog" aria-label="Pagar pedido no Pix">
+  <div class="modal-card">
+    <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center">
+      <h2>Autoriza o Pix no teu banco</h2>
+      <button class="x" id="pixClose" type="button" aria-label="Fechar Pix">×</button></div>
+    <p class="lead">Escaneia o QR ou usa o copia e cola no app do teu banco e autoriza o pagamento. É <b>um pagamento único, feito por ti</b> — nada sai da tua conta sozinho. Assim que confirmar, esta tela mostra <b>PAGO</b>.</p>
+    <div class="qr" id="pixQrBox"><img id="pixQrImg" alt="QR Code Pix do pedido"></div>
+    <p class="pix-amount">Pedido <span id="pixOrderRef"></span> · peças<b id="pixTotal">R$ 0,00</b></p>
+    <p class="lead center" id="pixFeeNote" hidden style="margin-top:6px">A taxa do motoboy (R$ 5,00) tu paga na entrega.</p>
+    <div class="copybox">
+      <input id="pixCode" readonly aria-label="Código Pix copia e cola do pedido">
+      <button id="pixCopy" type="button">Copiar</button>
+    </div>
+    <p class="pix-wait"><i></i><span id="pixWaitMsg">Aguardando pagamento…</span></p>
+    <button class="ghost" id="pixVerify" type="button">Já paguei — verificar agora</button>
+    <button class="ghost" id="pixLater" type="button">Fechar e pagar depois</button>
+  </div>
+</div>
+
 <!-- modal meus pedidos -->
 <div class="modal" id="myOrdersModal" role="dialog" aria-label="Meus pedidos">
   <div class="modal-card">
     <h2>Meus pedidos</h2>
-    <p class="lead">Pedido em pagamento pessoal fica com o estoque <b>reservado por 24h</b>. Não quer mais a peça? Cancela aqui que o estoque volta pra loja na hora.</p>
+    <p class="lead">Pedido no Pix aguardando pagamento e pedido em pagamento pessoal (estoque <b>reservado por 24h</b>) aparecem aqui. Não quer mais a peça? Cancela aqui que o estoque volta pra loja na hora.</p>
     <div id="myOrdersList" style="margin-top:16px"></div>
     <button class="ghost" id="myOrdersClose" type="button">Fechar</button>
   </div>
@@ -1029,6 +1060,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <h2>Como funciona</h2>
     <ul class="info-list">
       <li><b>Preços de atacado</b> só pra técnico cadastrado e aprovado pela loja.</li>
+      <li><b>Pix:</b> ao fechar, aparece um QR Code (com copia e cola) e tu autoriza no app do teu banco — pagamento único, sem débito automático. A taxa do motoboy, quando houver, é paga na entrega.</li>
       <li><b>Pagamento pessoal:</b> dinheiro ou cartão (maquininha), na entrega do motoboy ou na retirada no balcão.</li>
       <li><b>Reserva de estoque:</b> ao fechar o pedido, as peças saem do estoque e ficam reservadas no teu nome por <b>24h</b>. Passou disso sem buscar/pagar, o pedido encerra sozinho e o estoque volta.</li>
       <li><b>Cancelamento:</b> tu pode cancelar em <b>Meus pedidos</b> enquanto não recebeu/pagou — o estoque reservado volta na hora. A loja também pode cancelar pelo painel.</li>
@@ -1093,7 +1125,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <p id="mensSuccessText">Pagamento confirmado. O programa está ativo por este ciclo de 29 dias.</p>
   </div>
 
-  <p class="mens-note">O Pix da mensalidade cai na <b>conta do programa</b> (serviço do sistema), via Mercado Pago. As vendas de peças são separadas e fecham em pagamento pessoal (dinheiro ou cartão).</p>
+  <p class="mens-note">O Pix da mensalidade cai na <b>conta do programa</b> (serviço do sistema), via Mercado Pago. As vendas de peças são separadas: o técnico paga no Pix (QR autorizado no banco dele) ou em pagamento pessoal (dinheiro ou cartão).</p>
   </div>
 </div>
 
@@ -1221,7 +1253,7 @@ var address = { nome:'', rua:'', num:'', bairro:'', fone:'', ref:'' };
 var CART_KEY='genesis-cell-carrinho-v1';
 function saveCart(){
   try{localStorage.setItem(CART_KEY,JSON.stringify({
-    cart:state.cart,mode:state.mode,meio:state.meio,troco:state.troco,address:address,
+    cart:state.cart,mode:state.mode,pay:state.pay,meio:state.meio,troco:state.troco,address:address,
     userId:currentUser?currentUser.id:null}))}catch(e){}
 }
 function restoreCart(userId){
@@ -1230,6 +1262,7 @@ function restoreCart(userId){
     if(!d||(d.userId&&userId&&d.userId!==userId))return;
     if(d.cart&&typeof d.cart==='object')state.cart=d.cart;
     if(d.mode==='retirada'||d.mode==='motoboy')state.mode=d.mode;
+    if(d.pay==='pix'||d.pay==='pessoal')state.pay=d.pay;
     if(d.meio==='cartao'||d.meio==='dinheiro')state.meio=d.meio;
     if(typeof d.troco==='string'){state.troco=d.troco;$('trocoInput').value=d.troco}
     if(d.address)address=Object.assign(address,d.address);
@@ -1649,6 +1682,8 @@ function renderPay(){
     b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');
   });
   $('panelPessoal').hidden=state.pay!=='pessoal';
+  $('panelPix').hidden=state.pay!=='pix';
+  $('pixFeeHint').hidden=!(state.mode==='motoboy'&&t.fee>0);
   $('pessoalOptSub').textContent=state.mode==='retirada'
     ?'Dinheiro ou cartão, na retirada no balcão'
     :'Dinheiro ou cartão, na entrega pro motoboy';
@@ -1677,6 +1712,13 @@ function renderPay(){
     sub.textContent='Ao fechar, o estoque fica reservado no teu nome por 24h e o pedido vai formatado pro WhatsApp da loja.';
     return;
   }
+  if(state.pay==='pix'){
+    btn.disabled=false;
+    btn.textContent='Gerar Pix · '+money(t.sub);
+    sub.textContent='Aparece o QR/copia e cola das peças e tu autoriza no app do teu banco — sem débito automático.'+
+      (t.fee>0?' A taxa do motoboy ('+money(t.fee)+') tu paga na entrega.':'');
+    return;
+  }
   btn.disabled=trocoInvalid;
   btn.textContent=trocoInvalid?'Confere o valor do troco':'Fechar pedido · '+money(t.total);
   sub.textContent='Ao fechar, o estoque fica reservado no teu nome por 24h. Tu paga pessoalmente ('+
@@ -1685,6 +1727,12 @@ function renderPay(){
 }
 function paymentInfo(){
   var t=totals(),tv=trocoValue();
+  if(state.pay==='pix'){
+    return{kind:'pix',
+      short:'Pix · '+money(t.sub)+' (QR autorizado no banco)',
+      line:'*Pix das peças: '+money(t.sub)+'* — '+(pixPaid?'PAGO pelo QR/copia e cola':'aguardando autorização no banco')+
+        (t.fee>0?'\n*Taxa do motoboy: '+money(t.fee)+' — pagar na entrega*':'')};
+  }
   var onde=state.mode==='retirada'?'na retirada':'na entrega';
   if(state.meio==='dinheiro'){
     var trocoTxt=tv===null||tv===t.total?'sem troco'
@@ -1702,7 +1750,7 @@ function paymentInfo(){
 var lastOrderId=null;
 function orderText(){
   var t=totals(),lines=['*NOVO PEDIDO — GÊNESIS CELL · PEÇAS ATACADO*'];
-  if(lastOrderId)lines.push('Pedido #'+lastOrderId+' · estoque reservado por 24h');
+  if(lastOrderId)lines.push('Pedido #'+lastOrderId+(state.pay==='pix'?(pixPaid?' · Pix PAGO':' · aguardando Pix'):' · estoque reservado por 24h'));
   if(currentUser)lines.push('Técnico: '+currentUser.nome+(currentUser.loja?' ('+currentUser.loja+')':''));
   lines.push('');
   cartIds().forEach(function(id){var p=part(id),q=state.cart[id];
@@ -1737,8 +1785,9 @@ $('trocoChips').addEventListener('click',function(e){
 function cartSignature(){
   return cartIds().sort().map(function(id){return id+'x'+state.cart[id]}).join('|');
 }
-/* chamada à função de pagamento no servidor — usada só pela mensalidade
-   do programa (painel do lojista); as vendas de peças são pagamento pessoal */
+/* chamada à função de pagamento no servidor: Pix manual da venda (técnico
+   autoriza o QR no banco dele) e Pix manual da mensalidade (lojista).
+   Nada aqui é débito automático/recorrente. */
 function pixApi(body){
   return apiFetch('/functions/v1/checkout-pix',{method:'POST',body:body});
 }
@@ -1746,7 +1795,7 @@ function pixApi(body){
 /* ---------- mensalidade do programa (painel do lojista) ----------
    POST na mesma função checkout-pix, com a Authorization da sessão do lojista
    (o apiFetch já manda o Bearer da sessão). A cobrança é da conta do programa;
-   As vendas de peças não passam por aqui: são pagamento pessoal. */
+   a venda de peças usa a mesma função sem action de mensalidade. */
 var MENS_VALOR = 69.90;
 var MENS_TOLERANCIA_DIAS = 3; /* venceu: 3 dias de tolerância, depois bloqueia total */
 var mensJaPagou = false; /* só bloqueia quem já pagou alguma vez (vigência no servidor) */
@@ -2109,13 +2158,131 @@ function encerrarVencidos(){
   /* faxina oportunista; o encerramento garantido é o agendado no servidor */
   return rpc('encerrar_pedidos_vencidos',{}).catch(function(){return null});
 }
+
+/* ---------- Pix manual da venda ----------
+   O servidor (checkout-pix) confere preço/estoque, grava o pedido como
+   aguardando_pagamento e devolve QR/copia-e-cola do valor das peças.
+   O técnico autoriza no app do banco dele — pagamento único, sem débito
+   automático. A taxa do motoboy, quando houver, é paga na entrega.
+   Confirmou, o servidor marca pago e baixa o estoque. */
+var pixCharge=null;   /* {pedido_id,total,qr_code,qr_code_base64,status} */
+var pixPaid=false, pixTimer=null, pixChecking=false, pixGenerating=false, pixSig='';
+function pixErroTexto(err){
+  if(err&&err.network)return 'Sem conexão com o servidor. Confere tua internet e tenta de novo.';
+  var raw=(err&&err.data&&err.data.error)?String(err.data.error):'';
+  if(raw&&/(não|pagamento|estoque|insuficiente|indisponível|aprovado|login|carrinho|pedido|configurad|recusou|whatsapp)/i.test(raw))return raw;
+  return traduzErro(err,'Não consegui gerar o Pix agora. Tenta de novo ou fecha em pagamento pessoal.');
+}
+function stopPixPolling(){if(pixTimer){clearTimeout(pixTimer);pixTimer=null}}
+function schedulePixPoll(){
+  stopPixPolling();
+  pixTimer=setTimeout(checkPixStatus,4000);
+}
+function openPixModal(){
+  if(!pixCharge)return;
+  var b64=String(pixCharge.qr_code_base64||'');
+  if(b64){
+    $('pixQrBox').hidden=false;
+    $('pixQrImg').src=b64.indexOf('data:')===0?b64:'data:image/png;base64,'+b64;
+  }else $('pixQrBox').hidden=true;
+  $('pixCode').value=pixCharge.qr_code||'';
+  $('pixTotal').textContent=money(pixCharge.total);
+  $('pixOrderRef').textContent='#'+pixCharge.pedido_id;
+  $('pixFeeNote').hidden=!(totals().fee>0);
+  $('pixWaitMsg').textContent='Aguardando pagamento…';
+  $('pixModal').classList.add('on');
+  schedulePixPoll();
+}
+function pixPago(){
+  stopPixPolling();
+  pixPaid=true;
+  if(pixCharge)pixCharge.status='pago';
+  orderRecorded=true;
+  lastOrderId=pixCharge?pixCharge.pedido_id:lastOrderId;
+  lastOrderText=orderText();
+  $('pixModal').classList.remove('on');
+  $('doneTitle').textContent='Pix pago!';
+  $('doneLead').textContent='Pagamento do pedido #'+lastOrderId+' confirmado · '+money(pixCharge?pixCharge.total:totals().sub)+
+    ' no Pix.'+(totals().fee>0?' A taxa do motoboy ('+money(totals().fee)+') tu paga na entrega.':'')+
+    ' Manda o pedido no WhatsApp do balcão pra separar as peças.';
+  $('orderBox').textContent=lastOrderText;
+  closeSheet();
+  $('doneModal').classList.add('on');
+  toast('Pix pago — pedido confirmado');
+  loadParts().then(function(){renderQuick();renderCats();renderGrid()}).catch(function(){});
+}
+function pixFalhou(msg){
+  stopPixPolling();
+  if(pixCharge)pixCharge.status='erro_pagamento';
+  $('pixWaitMsg').textContent=msg;
+  toast(msg);
+}
+function checkPixStatus(){
+  if(!pixCharge||pixCharge.status==='pago'||pixChecking)return;
+  pixChecking=true;
+  pixApi({action:'status',pedido_id:pixCharge.pedido_id}).then(function(data){
+    pixChecking=false;
+    if(data&&data.status==='pago'){pixPago();return}
+    if(data&&['erro_pagamento','cancelado','cancelled','rejected','expirado','expired','encerrado'].indexOf(data.status)>-1){
+      pixFalhou('Esse Pix não foi confirmado. Fecha o pedido de novo pra gerar outro QR, ou paga pessoalmente.');
+      return;
+    }
+    if($('pixModal').classList.contains('on'))$('pixWaitMsg').textContent='Aguardando pagamento…';
+    schedulePixPoll();
+  }).catch(function(){
+    pixChecking=false;
+    if($('pixModal').classList.contains('on'))$('pixWaitMsg').textContent='Sem conexão agora — tentando de novo…';
+    schedulePixPoll();
+  });
+}
+function gerarPixPedido(){
+  if(pixGenerating)return;
+  var sig=cartSignature()+'|'+state.mode;
+  /* mesmo carrinho com QR ainda válido: reabre o mesmo Pix, sem duplicar pedido */
+  if(pixCharge&&pixCharge.status==='aguardando_pagamento'&&sig===pixSig){openPixModal();return}
+  pixGenerating=true;
+  var btn=$('checkoutBtn');busy(btn,true,'Gerando Pix…');
+  pixApi({items:cartIds().map(function(id){return{id:part(id).id,qtd:state.cart[id]}})}).then(function(data){
+    pixGenerating=false;busy(btn,false);renderPay();
+    if(!data||!data.pedido_id||(!data.qr_code&&!data.qr_code_base64))
+      throw apiError(502,{error:'O servidor não devolveu o QR do Pix. Tenta de novo.'});
+    pixCharge={pedido_id:data.pedido_id,total:data.total,
+      qr_code:data.qr_code||'',qr_code_base64:data.qr_code_base64||'',
+      status:data.status||'aguardando_pagamento'};
+    pixSig=sig;pixPaid=false;lastOrderId=data.pedido_id;
+    openPixModal();
+  }).catch(function(err){
+    pixGenerating=false;busy(btn,false);renderPay();
+    var msg=pixErroTexto(err);
+    if(/estoque|insuficiente|esgotad/i.test(msg))
+      loadParts().then(function(){renderQuick();renderCats();renderGrid();renderCart()}).catch(function(){});
+    toast(msg);
+  });
+}
+$('pixCopy').onclick=function(){
+  var code=$('pixCode').value;
+  if(navigator.clipboard&&code)navigator.clipboard.writeText(code);
+  $('pixCode').select();
+  toast('Código Pix copiado — cola no app do teu banco');
+};
+$('pixVerify').onclick=function(){stopPixPolling();checkPixStatus()};
+function fecharPixDepois(){
+  $('pixModal').classList.remove('on');
+  if(pixCharge&&pixCharge.status==='aguardando_pagamento'){
+    toast('Pix do pedido #'+pixCharge.pedido_id+' continua aguardando — toca em Gerar Pix de novo pra ver o QR.');
+    schedulePixPoll();
+  }
+}
+$('pixClose').onclick=fecharPixDepois;
+$('pixLater').onclick=fecharPixDepois;
+
 $('checkoutBtn').onclick=function(){
   var t=totals();if(!t.count)return;
   if(!currentUser||currentUser.role!=='tecnico'){
     toast('A conta da loja não fecha pedido por aqui — entra como técnico aprovado pra pedir.');
     return;
   }
-  if(state.meio==='dinheiro'){
+  if(state.pay==='pessoal'&&state.meio==='dinheiro'){
     var tv=trocoValue();
     if(tv!==null&&tv<t.total){toast('O valor do troco é menor que o total.');return}
   }
@@ -2126,6 +2293,7 @@ $('checkoutBtn').onclick=function(){
     return;
   }
   if(orderRecorded)return;
+  if(state.pay==='pix'){gerarPixPedido();return}
   var sig=cartSignature()+'|'+state.mode+'|'+state.meio+'|'+state.troco;
   if(sig!==checkoutSig){checkoutSig=sig;checkoutRef=novoClientRef()}
   var btn=$('checkoutBtn');busy(btn,true,'Reservando estoque…');
@@ -2180,10 +2348,12 @@ $('copyOrder').onclick=function(){
 };
 $('doneClose').onclick=function(){
   $('doneModal').classList.remove('on');
+  var eraPix=state.pay==='pix';
   state.cart={};state.troco='';$('trocoInput').value='';orderRecorded=false;lastOrderText='';lastOrderId=null;checkoutRef=null;checkoutSig='';
+  stopPixPolling();pixCharge=null;pixPaid=false;pixSig='';
   clearSavedCart();saveCart();
   renderGrid();renderCart();
-  toast('Pedido reservado. Bora pra próxima bancada!');
+  toast(eraPix?'Pedido pago no Pix. Bora pra próxima bancada!':'Pedido reservado. Bora pra próxima bancada!');
   window.scrollTo({top:0,behavior:'smooth'});
 };
 
