@@ -260,7 +260,7 @@ body.locked .gate{display:block}
   font-weight:700;line-height:1.45;border-radius:11px;padding:11px 13px;margin-bottom:12px}
 .form-error.on{display:block}
 .gate-foot{margin-top:20px;font-size:13px;color:var(--mut);line-height:1.7}
-.gate-foot .owner-entry{vertical-align:-9px;margin-left:2px}
+.gate-foot .owner-entry{vertical-align:-16px;margin-left:2px}
 .gate-foot a,.status a{color:var(--blue);font-weight:700;text-decoration:none}
 .back-link{font-weight:700;color:var(--blue);font-size:14px;padding:8px 2px;margin-bottom:6px}
 .pending-ico{width:64px;height:64px;border-radius:50%;background:var(--amber-bg);color:var(--amber);
@@ -329,7 +329,7 @@ body.admin-screen .admin{display:block}
 .order-mid p{font-size:13px;color:var(--mut);line-height:1.5;margin-top:1px}
 .order-total{font-weight:800;font-size:16px}
 .foot-info{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-.owner-entry{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;min-height:30px;
+.owner-entry{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;
   border-radius:50%;color:#a7b8ca;opacity:.75;transition:.15s;flex:none}
 .owner-entry:hover,.owner-entry:focus-visible{color:var(--blue);background:#eef3f9;opacity:1}
 .owner-entry svg{display:block}
@@ -455,6 +455,44 @@ body.admin-screen .admin{display:block}
 .pix-err-ico{width:64px;height:64px;border-radius:50%;background:#fbeae6;color:var(--red);
   display:flex;align-items:center;justify-content:center;margin:4px auto 14px;font-size:30px;font-weight:800}
 .st-pago{background:var(--ok-bg);color:var(--ok)}
+/* mensalidade do programa (painel do lojista) */
+.mensalidade{background:linear-gradient(180deg,#f4f8fd,#fff)}
+.mens-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+@media(max-width:560px){.mens-grid{grid-template-columns:1fr}}
+.mens-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px}
+.mens-box span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.mens-box b{display:block;font-size:27px;font-weight:800;margin-top:4px;line-height:1.1}
+.mens-box small{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-top:4px;line-height:1.45}
+.mens-status{display:flex;gap:10px;align-items:flex-start;background:var(--amber-bg);border:1px solid #ecd9a8;
+  border-radius:13px;padding:13px 14px;font-size:13.5px;line-height:1.55;color:#6b4a05}
+.mens-status b{color:#4d3403}
+.mens-status.ok{background:var(--ok-bg);border-color:#c4dcb0;color:#33551f}
+.mens-status.ok b{color:#24400f}
+.btn-mensalidade{width:100%;background:var(--brand);color:#fff;font-size:16px;font-weight:800;
+  padding:16px;border-radius:14px;min-height:54px;margin-top:14px;transition:.15s}
+.btn-mensalidade:hover{background:#084a8c}
+.btn-mensalidade:active{transform:scale(.985)}
+.btn-mensalidade:disabled{background:#d5dee9;color:#72869c;cursor:default;transform:none}
+.mens-note{font-size:13px;color:var(--mut);line-height:1.55;margin-top:11px}
+.mens-error{display:none;background:#fbeae6;border:1px solid #efc4b8;color:#8c2f1e;font-size:13.5px;
+  font-weight:700;line-height:1.5;border-radius:11px;padding:11px 13px;margin-top:12px}
+.mens-error.on{display:block}
+.mens-pix{margin-top:14px;border:1.5px solid var(--line);border-radius:16px;padding:18px 16px 8px;background:#fff}
+.mens-pix h3{font-size:18px;font-weight:800;text-align:center}
+.mens-pix .lead{color:var(--mut);font-size:13.5px;line-height:1.55;text-align:center;margin-top:5px}
+.mens-ref{text-align:center;font-size:12.5px;color:var(--mut);font-weight:600;margin-top:2px;word-break:break-all}
+.mens-actions{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.mens-success{margin-top:14px;border:1.5px solid #c4dcb0;border-radius:16px;padding:20px 16px 12px;
+  background:#f6faef;text-align:center}
+.mens-success h3{font-size:20px;font-weight:800}
+.mens-success p{color:var(--mut);font-size:13.5px;line-height:1.55;margin-top:6px}
+.pix-soon{display:flex;gap:12px;align-items:flex-start;border:1.5px dashed #c3d4e6;background:#f4f8fd;
+  border-radius:13px;padding:13px 14px;margin-bottom:9px}
+.pix-soon .pay-txt{flex:1;min-width:0}
+.pix-soon b{font-size:15px;display:block}
+.pix-soon span.txt{font-size:12.5px;color:var(--mut);line-height:1.45;display:block;margin-top:2px}
+.soon-badge{flex:none;background:var(--amber-bg);color:var(--amber);font-size:11px;font-weight:800;
+  letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;margin-top:2px}
 .st-aguardando_pagamento{background:var(--amber-bg);color:var(--amber)}
 .st-erro_pagamento{background:#fbeae6;color:var(--red)}
 </style>
@@ -559,6 +597,47 @@ body.admin-screen .admin{display:block}
     <div class="stat warn"><b id="statPending">0</b><span>Aguardando aprovação</span></div>
     <div class="stat"><b id="statOrders">0</b><span>Pedidos recebidos</span></div>
   </div>
+
+  <section class="admin-sec mensalidade" aria-label="Mensalidade do programa">
+    <h2>Mensalidade do programa</h2>
+    <p class="sec-sub">Assinatura do sistema da loja — catálogo de peças no atacado, cadastro de técnicos aprovados e pedidos. Esta área é só do lojista.</p>
+    <div class="mens-grid">
+      <div class="mens-box"><span>Valor da mensalidade</span><b>R$ 39,90</b><small>Por ciclo de uso do programa.</small></div>
+      <div class="mens-box"><span>Dias disponíveis</span><b>29 dias</b><small>Dias de sistema incluídos em cada ciclo pago.</small></div>
+    </div>
+    <p class="mens-status" id="mensStatus"><span aria-hidden="true">●</span><span id="mensStatusText"><b>Pronta pra ativar.</b> Toca em Pagar mensalidade, escaneia o QR no app do banco e autoriza — assim que o Pix confirmar, os 29 dias são liberados.</span></p>
+    <button class="btn-mensalidade" id="btnMensalidade" type="button">Pagar mensalidade · R$ 39,90</button>
+    <p class="mens-error" id="mensError" role="alert"></p>
+
+    <div class="mens-pix" id="mensPixPanel" hidden>
+      <h3>Autoriza a mensalidade no Pix</h3>
+      <p class="lead">Escaneia o QR ou usa o copia e cola no app do teu banco. A confirmação chega sozinha nesta tela.</p>
+      <div class="qr" id="mensQrBox"><img id="mensQrImg" alt="QR Code Pix da mensalidade do programa"></div>
+      <p class="pix-amount">Mensalidade do programa<b id="mensTotal">R$ 39,90</b></p>
+      <p class="mens-ref" id="mensRef"></p>
+      <div class="copybox">
+        <input id="mensCode" readonly aria-label="Código Pix copia e cola da mensalidade">
+        <button id="mensCopy" type="button">Copiar</button>
+      </div>
+      <p class="pix-wait"><i></i><span id="mensWaitMsg">Aguardando pagamento…</span></p>
+      <div class="mens-actions">
+        <button class="ghost" id="mensVerify" type="button">Já paguei — verificar agora</button>
+        <button class="ghost" id="mensNew" type="button">Gerar um novo Pix</button>
+        <button class="ghost" id="mensClose" type="button">Fechar e pagar depois</button>
+      </div>
+    </div>
+
+    <div class="mens-success" id="mensSuccess" hidden>
+      <div class="check">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <p><span class="paid-badge">PAGO</span></p>
+      <h3>Mensalidade paga — 29 dias liberados</h3>
+      <p id="mensSuccessText">Pagamento confirmado. O programa está ativo por este ciclo de 29 dias.</p>
+    </div>
+
+    <p class="mens-note">O Pix da mensalidade cai na <b>conta do programa</b> (serviço do sistema), via Mercado Pago. As vendas de peças são separadas: o Pix das peças será ativado na conta do lojista.</p>
+  </section>
 
   <section class="admin-sec">
     <h2>Técnicos cadastrados</h2>
@@ -726,12 +805,12 @@ body.admin-screen .admin{display:block}
     <section class="sec">
       <h3>Pagamento</h3>
       <div class="pay-opts" id="payOpts" role="radiogroup" aria-label="Forma de pagamento">
-        <button class="pay-opt on" type="button" data-pay="pix" role="radio" aria-checked="true">
+        <div class="pix-soon" aria-label="Pix da loja em breve">
           <span class="pay-ico pix">Pix</span>
-          <span class="pay-txt"><b>Pix</b><span>Gera o QR na hora e confirma sozinho quando tu pagar</span></span>
-          <span class="pay-radio"></span>
-        </button>
-        <button class="pay-opt" type="button" data-pay="dinheiro" role="radio" aria-checked="false">
+          <span class="pay-txt"><b>Pix da loja</b><span class="txt">Em breve: o Pix das peças será ativado na conta do lojista. Por enquanto, fecha em dinheiro ou cartão e combina pelo WhatsApp.</span></span>
+          <span class="soon-badge">Em breve</span>
+        </div>
+        <button class="pay-opt on" type="button" data-pay="dinheiro" role="radio" aria-checked="true">
           <span class="pay-ico cash"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></span>
           <span class="pay-txt"><b>Dinheiro</b><span id="cashOptSub">Paga na entrega ou na retirada</span></span>
           <span class="pay-radio"></span>
@@ -741,10 +820,6 @@ body.admin-screen .admin{display:block}
           <span class="pay-txt"><b>Cartão</b><span>Passa na maquininha na entrega ou na retirada</span></span>
           <span class="pay-radio"></span>
         </button>
-      </div>
-
-      <div class="pay-panel" id="panelPix">
-        <p id="pixPanelText">Ao fechar, gera o <b>QR Pix na hora</b> (Mercado Pago). Pagou, o pedido cai <b>PAGO</b> na loja e as peças ficam reservadas no teu nome.</p>
       </div>
 
       <div class="pay-panel" id="panelDinheiro" hidden>
@@ -868,10 +943,12 @@ var adminTechs = [], adminOrders = [];
 var orderRecorded = false, lastOrderText = '';
 var pixCharge = null;      /* {pedido_id,total,qr_code,qr_code_base64,signature,status} */
 var pixTimer = null, pixChecking = false, lastPaidText = '';
+var mensCharge = null;     /* {referencia,total,qr_code,qr_code_base64,status} */
+var mensTimer = null, mensChecking = false, mensGenerating = false;
 var completingProfile = false;
 
 var state = { q:'', cat:'todas', onlyStock:false, sort:'recentes', cart:{}, mode:'motoboy',
-  notified:{}, pay:'pix', troco:'' };
+  notified:{}, pay:'dinheiro', troco:'' };
 var address = { nome:'', rua:'', num:'', bairro:'', fone:'', ref:'' };
 
 function $(id){return document.getElementById(id)}
@@ -1272,7 +1349,6 @@ function renderPay(){
     var on=b.dataset.pay===state.pay;
     b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');
   });
-  $('panelPix').hidden=state.pay!=='pix';
   $('panelDinheiro').hidden=state.pay!=='dinheiro';
   $('panelCartao').hidden=state.pay!=='cartao';
   $('cashOptSub').textContent=state.mode==='retirada'?'Paga em dinheiro na retirada, no balcão':'Paga em dinheiro na entrega, pro motoboy';
@@ -1300,28 +1376,13 @@ function renderPay(){
     return;
   }
   btn.disabled=trocoInvalid;
-  if(state.pay==='pix'&&!trocoInvalid){
-    /* a cobrança do servidor é pelo valor das peças; taxa do motoboy, quando houver, acerta na entrega */
-    btn.textContent='Gerar Pix · '+money(t.sub);
-    var feeNote=(state.mode==='motoboy'&&t.fee>0)
-      ?' A taxa do motoboy ('+money(t.fee)+') não entra no Pix — acerta na entrega.'
-      :(state.mode==='motoboy'?' Motoboy grátis neste pedido.':' Retirada no balcão, sem taxa.');
-    $('pixPanelText').innerHTML='Ao fechar, gera o <b>QR Pix na hora</b> (Mercado Pago) pelo valor das peças ('+
-      money(t.sub)+'). Pagou, o pedido cai <b>PAGO</b> na loja e as peças ficam reservadas no teu nome.'+feeNote;
-    sub.textContent='Gera o QR Pix na hora; pagou, o pedido confirma sozinho como PAGO na loja.';
-    return;
-  }
   btn.textContent=trocoInvalid?'Confere o valor do troco':'Fechar pedido · '+money(t.total);
-  sub.textContent=state.pay==='pix'
-    ?'Gera o QR Pix na hora; pagou, o pedido confirma sozinho como PAGO na loja.'
-    :(state.pay==='dinheiro'
+  sub.textContent=(state.pay==='dinheiro'
       ?'O pedido fica registrado na loja e vai pro WhatsApp dela com o troco combinado.'
       :'O pedido fica registrado na loja; o cartão passa na maquininha '+(state.mode==='retirada'?'na retirada.':'na entrega.'));
 }
 function paymentInfo(){
   var t=totals(),tv=trocoValue();
-  if(state.pay==='pix')return{kind:'pix',short:'Pix (Mercado Pago)',
-    line:'*Total no Pix: '+money(t.sub)+'*'};
   if(state.pay==='dinheiro'){
     var onde=state.mode==='retirada'?'na retirada':'na entrega';
     var trocoTxt=tv===null||tv===t.total?'sem troco'
@@ -1352,7 +1413,7 @@ function orderText(){
   return lines.join('\n');
 }
 $('payOpts').addEventListener('click',function(e){
-  var b=e.target.closest('[data-pay]');if(!b)return;
+  var b=e.target.closest('[data-pay]');if(!b||b.dataset.pay==='pix')return;
   state.pay=b.dataset.pay;renderPay();
 });
 $('trocoInput').addEventListener('input',function(){state.troco=this.value.trim();renderPay()});
@@ -1523,7 +1584,167 @@ function pixFallback(pay,msg){
   openSheet();renderPay();toast(msg);
 }
 $('pixErrCash').onclick=function(){pixFallback('dinheiro','Fechando em dinheiro — confere o troco e toca em Fechar pedido.')};
-$('pixErrCard').onclick=function(){pixFallback('cartao','Fechando no cartão — passa na maquininha da loja.')};
+$('pixErrCard').onclick=function(){pixFallback('cartao','Fechando no cartão — passa na maquininha da loja.')} 
+
+/* ---------- mensalidade do programa (painel do lojista) ----------
+   POST na mesma função checkout-pix, com a Authorization da sessão do lojista
+   (o apiFetch já manda o Bearer da sessão). A cobrança é da conta do programa;
+   o Pix das vendas de peças continua fora, pra conta do lojista. */
+var MENS_VALOR = 39.90;
+function mensErroTexto(err){
+  if(err&&err.network)return 'Sem conexão com o servidor. Confere tua internet e tenta de novo.';
+  if(err&&(err.status===401||err.status===403))
+    return 'Tua sessão do lojista expirou ou não foi liberada. Sai, entra de novo pelo cadeadinho e tenta outra vez.';
+  var raw=(err&&err.data&&err.data.error)?String(err.data.error):'';
+  /* só mostra a mensagem do servidor se ela já vier em português */
+  if(raw&&/(não|pagamento|mensalidade|configurad|loja|tenta|autorizad|sessão|aguardando|confirmad)/i.test(raw))
+    return raw;
+  if(raw&&/not configured|not set|missing.*token/i.test(raw))
+    return 'O pagamento da mensalidade ainda não foi configurado no servidor. Tenta de novo em instantes.';
+  return 'Não consegui gerar o Pix da mensalidade agora. Tenta de novo em instantes.';
+}
+function mensShowError(msg){
+  var el=$('mensError');el.textContent=msg;el.classList.add('on');
+}
+function mensHideError(){
+  var el=$('mensError');el.textContent='';el.classList.remove('on');
+}
+function stopMensPolling(){
+  if(mensTimer){clearTimeout(mensTimer);mensTimer=null}
+}
+function scheduleMensPoll(){
+  stopMensPolling();
+  mensTimer=setTimeout(function(){checkMensStatus()},4000);
+}
+function mensSetStatus(html,ok){
+  $('mensStatusText').innerHTML=html;
+  $('mensStatus').classList.toggle('ok',!!ok);
+}
+function mensButtonIdle(){
+  var btn=$('btnMensalidade');
+  btn.disabled=false;
+  btn.textContent=(mensCharge&&mensCharge.status==='aguardando_pagamento')
+    ?'Continuar pagamento da mensalidade'
+    :'Pagar mensalidade · '+money(MENS_VALOR);
+}
+function openMensPix(){
+  if(!mensCharge)return;
+  var b64=String(mensCharge.qr_code_base64||'');
+  if(b64){
+    $('mensQrBox').hidden=false;
+    $('mensQrImg').src=b64.indexOf('data:')===0?b64:'data:image/png;base64,'+b64;
+  }else $('mensQrBox').hidden=true;
+  $('mensCode').value=mensCharge.qr_code||'';
+  $('mensTotal').textContent=money(mensCharge.total);
+  $('mensRef').textContent=mensCharge.referencia?('Referência: '+mensCharge.referencia):'';
+  $('mensWaitMsg').textContent='Aguardando pagamento…';
+  $('mensSuccess').hidden=true;
+  $('mensPixPanel').hidden=false;
+  var btn=$('btnMensalidade');
+  btn.disabled=true;btn.textContent='Aguardando pagamento da mensalidade…';
+  mensSetStatus('<b>Aguardando o Pix de '+money(mensCharge.total)+'.</b> '+
+    'Autoriza no app do banco — assim que confirmar, os 29 dias são liberados aqui na tela.');
+  $('mensPixPanel').scrollIntoView({behavior:'smooth',block:'center'});
+  if(mensCharge.referencia)scheduleMensPoll();
+  else $('mensWaitMsg').textContent='QR gerado. Se já pagou e não confirmar aqui, avisa o suporte do programa.';
+}
+function mensPaid(){
+  stopMensPolling();
+  if(mensCharge)mensCharge.status='pago';
+  $('mensPixPanel').hidden=true;
+  mensHideError();
+  $('mensSuccessText').textContent='Pagamento de '+money(mensCharge?mensCharge.total:MENS_VALOR)+
+    ' confirmado'+(mensCharge&&mensCharge.referencia?' (referência '+mensCharge.referencia+')':'')+
+    '. O programa está ativo por este ciclo de 29 dias.';
+  $('mensSuccess').hidden=false;
+  mensSetStatus('<b>Mensalidade paga — 29 dias liberados.</b> O programa está ativo neste ciclo.',true);
+  var btn=$('btnMensalidade');
+  btn.disabled=true;btn.textContent='Mensalidade paga';
+  $('mensSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+  toast('Mensalidade paga — 29 dias liberados');
+}
+function mensFailed(msg){
+  stopMensPolling();
+  if(mensCharge)mensCharge.status='erro_pagamento';
+  $('mensPixPanel').hidden=true;
+  mensSetStatus('<b>O pagamento não foi confirmado.</b> Gera um novo Pix pra tentar de novo — nenhum dia foi liberado ainda.');
+  mensShowError(msg);
+  mensButtonIdle();
+}
+function checkMensStatus(){
+  if(!mensCharge||mensCharge.status==='pago'||mensChecking||!mensCharge.referencia)return;
+  if($('mensPixPanel').hidden)return;
+  mensChecking=true;
+  pixApi({action:'mensalidade_status',referencia:mensCharge.referencia}).then(function(data){
+    mensChecking=false;
+    if(data&&data.status==='pago'){mensPaid();return}
+    if(data&&(data.status==='erro_pagamento'||data.status==='cancelado'||data.status==='cancelled'||
+        data.status==='rejected'||data.status==='expirado'||data.status==='expired')){
+      mensFailed('O Mercado Pago não confirmou esse Pix da mensalidade. '+
+        'Se tu já pagou, guarda o comprovante e chama o suporte do programa. Senão, gera um novo Pix.');
+      return;
+    }
+    $('mensWaitMsg').textContent='Aguardando pagamento…';
+    scheduleMensPoll();
+  }).catch(function(){
+    mensChecking=false;
+    $('mensWaitMsg').textContent='Sem conexão agora — tentando de novo…';
+    scheduleMensPoll();
+  });
+}
+function gerarMensalidade(force){
+  if(mensGenerating)return;
+  if(mensCharge&&mensCharge.status==='pago'){mensPaid();return}
+  if(!force&&mensCharge&&mensCharge.status==='aguardando_pagamento'){openMensPix();return}
+  if(!currentUser||currentUser.role!=='lojista'||!sbSession||!sbSession.access_token){
+    mensShowError('Entra com a conta do lojista pra pagar a mensalidade.');
+    return;
+  }
+  mensHideError();
+  mensGenerating=true;
+  stopMensPolling();
+  var btn=$('btnMensalidade');
+  btn.disabled=true;btn.textContent='Gerando Pix da mensalidade…';
+  pixApi({action:'mensalidade'}).then(function(data){
+    mensGenerating=false;
+    if(!data||data.error)throw apiError(502,{error:(data&&data.error)||''});
+    if(!data.qr_code&&!data.qr_code_base64)
+      throw apiError(502,{error:'O servidor não devolveu o QR do Pix da mensalidade. Tenta de novo.'});
+    mensCharge={
+      referencia:data.referencia||'',
+      total:Number(data.total)||MENS_VALOR,
+      qr_code:data.qr_code||'',
+      qr_code_base64:data.qr_code_base64||'',
+      status:'aguardando_pagamento'
+    };
+    openMensPix();
+  }).catch(function(err){
+    mensGenerating=false;
+    $('mensPixPanel').hidden=true;
+    mensShowError(mensErroTexto(err));
+    mensButtonIdle();
+  });
+}
+$('btnMensalidade').onclick=function(){gerarMensalidade(false)};
+$('mensNew').onclick=function(){gerarMensalidade(true)};
+$('mensVerify').onclick=function(){
+  stopMensPolling();
+  $('mensWaitMsg').textContent='Conferindo o pagamento…';
+  checkMensStatus();
+};
+$('mensClose').onclick=function(){
+  stopMensPolling();
+  $('mensPixPanel').hidden=true;
+  mensSetStatus('<b>Pix da mensalidade gerado e aguardando.</b> '+
+    'Toca em Continuar pagamento pra ver o QR de novo — os 29 dias liberam quando o Pix confirmar.');
+  mensButtonIdle();
+};
+$('mensCopy').onclick=function(){
+  var code=$('mensCode').value;
+  if(navigator.clipboard&&code)navigator.clipboard.writeText(code);
+  $('mensCode').select();
+  toast('Código Pix da mensalidade copiado — cola no app do banco');
+};
 
 /* fechar pedido: Pix gera a cobrança; dinheiro/cartão grava em pedidos e libera o WhatsApp */
 $('checkoutBtn').onclick=function(){
@@ -1542,7 +1763,7 @@ $('checkoutBtn').onclick=function(){
     $('addrSec').scrollIntoView({behavior:'smooth',block:'center'});
     return;
   }
-  if(state.pay==='pix'){gerarPix(false);return}
+  if(state.pay==='pix'){state.pay='dinheiro';renderPay();toast('O Pix da loja ainda não foi ativado — fecha em dinheiro ou cartão.');return}
   if(orderRecorded)return;
   var btn=$('checkoutBtn');busy(btn,true,'Registrando pedido…');
   var info=paymentInfo();
@@ -1565,8 +1786,7 @@ $('checkoutBtn').onclick=function(){
     lastOrderText=orderText();
     busy(btn,false);
     $('doneTitle').textContent='Pedido registrado!';
-    $('doneLead').textContent='O pedido já ficou registrado na loja. Agora manda ele no WhatsApp do balcão pra separar as peças'+
-      (state.pay==='pix'?' e receber a chave Pix.':'.');
+    $('doneLead').textContent='O pedido já ficou registrado na loja. Agora manda ele no WhatsApp do balcão pra separar as peças.';
     $('orderBox').textContent=lastOrderText;
     closeSheet();
     $('doneModal').classList.add('on');
@@ -1652,6 +1872,7 @@ function enterAdmin(){
 }
 function logout(msg){
   stopPixPolling();$('pixModal').classList.remove('on');
+  stopMensPolling();mensCharge=null;
   currentUser=null;pendingUser=null;completingProfile=false;pixCharge=null;
   state.cart={};PARTS=[];partsLoaded=false;$('grid').innerHTML='';closeSheet();
   signOut().then(function(){
