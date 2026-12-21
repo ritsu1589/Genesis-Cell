@@ -442,6 +442,21 @@ body.admin-screen .admin{display:block}
 @media(max-width:560px){.add-grid{grid-template-columns:1fr}}
 .pending-actions{display:flex;flex-direction:column;gap:9px;margin-top:16px}
 .btn-wa{background:#25d366;color:#07351a;font-size:15.5px;font-weight:800;padding:15px;border-radius:14px;min-height:52px;width:100%}
+.qr img{width:100%;height:100%;object-fit:contain}
+.pix-wait{display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:800;
+  color:var(--amber);background:var(--amber-bg);border-radius:999px;padding:9px 16px;margin:14px auto 4px;width:fit-content;max-width:100%}
+.pix-wait i{width:9px;height:9px;border-radius:50%;background:#d99a26;flex:none;animation:pixpulse 1.2s ease-in-out infinite}
+@keyframes pixpulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.pix-wait i{animation:none}}
+.paid-badge{display:inline-block;background:var(--ok);color:#fff;font-size:13px;font-weight:800;
+  letter-spacing:.1em;padding:7px 18px;border-radius:999px;margin:2px auto 12px}
+.pix-alt{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.pix-alt .btn-primary{margin-top:0}
+.pix-err-ico{width:64px;height:64px;border-radius:50%;background:#fbeae6;color:var(--red);
+  display:flex;align-items:center;justify-content:center;margin:4px auto 14px;font-size:30px;font-weight:800}
+.st-pago{background:var(--ok-bg);color:var(--ok)}
+.st-aguardando_pagamento{background:var(--amber-bg);color:var(--amber)}
+.st-erro_pagamento{background:#fbeae6;color:var(--red)}
 </style>
 </head>
 <body class="locked">
@@ -713,7 +728,7 @@ body.admin-screen .admin{display:block}
       <div class="pay-opts" id="payOpts" role="radiogroup" aria-label="Forma de pagamento">
         <button class="pay-opt on" type="button" data-pay="pix" role="radio" aria-checked="true">
           <span class="pay-ico pix">Pix</span>
-          <span class="pay-txt"><b>Pix</b><span>A loja manda a chave no WhatsApp pra tu pagar e reservar</span></span>
+          <span class="pay-txt"><b>Pix</b><span>Gera o QR na hora e confirma sozinho quando tu pagar</span></span>
           <span class="pay-radio"></span>
         </button>
         <button class="pay-opt" type="button" data-pay="dinheiro" role="radio" aria-checked="false">
@@ -729,7 +744,7 @@ body.admin-screen .admin{display:block}
       </div>
 
       <div class="pay-panel" id="panelPix">
-        <p>Ao fechar, o pedido fica <b>registrado na loja</b> e abre no WhatsApp dela. O balcão te manda a <b>chave Pix</b> por lá — pagou, as peças ficam reservadas no teu nome.</p>
+        <p id="pixPanelText">Ao fechar, gera o <b>QR Pix na hora</b> (Mercado Pago). Pagou, o pedido cai <b>PAGO</b> na loja e as peças ficam reservadas no teu nome.</p>
       </div>
 
       <div class="pay-panel" id="panelDinheiro" hidden>
@@ -781,6 +796,51 @@ body.admin-screen .admin{display:block}
   </div>
 </div>
 
+<!-- modal pagamento Pix (Mercado Pago) -->
+<div class="modal" id="pixModal" role="dialog" aria-label="Pagamento Pix">
+  <div class="modal-card">
+    <div id="pixWaiting">
+      <h2 class="center">Paga no Pix pra reservar</h2>
+      <p class="lead center" id="pixLead">Escaneia o QR ou usa o copia e cola no app do teu banco.</p>
+      <div class="qr" id="pixQrBox"><img id="pixQrImg" alt="QR Code Pix do pedido"></div>
+      <p class="pix-amount">Total no Pix<b id="pixTotal">R$ 0,00</b><span id="pixOrderLbl"></span></p>
+      <div class="copybox">
+        <input id="pixCode" readonly aria-label="Código Pix copia e cola">
+        <button id="pixCopy" type="button">Copiar</button>
+      </div>
+      <p class="pix-wait"><i></i><span id="pixStatusMsg">Aguardando pagamento…</span></p>
+      <p class="cta-sub">Assim que o banco confirmar, esta tela muda sozinha pra PAGO. Não precisa mandar comprovante.</p>
+      <button class="ghost" id="pixVerify" type="button">Já paguei — verificar agora</button>
+      <button class="ghost" id="pixClose" type="button">Voltar sem pagar agora</button>
+    </div>
+
+    <div id="pixSuccess" hidden>
+      <div class="check">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <p class="center"><span class="paid-badge">PAGO</span></p>
+      <h2 class="center">Pagamento confirmado!</h2>
+      <p class="lead center" id="pixSuccessLead"></p>
+      <div class="order-box" id="pixOrderBox"></div>
+      <button class="wa" id="pixWaBtn" type="button">Avisar a loja no WhatsApp</button>
+      <button class="ghost" id="pixDoneClose" type="button">Continuar comprando</button>
+    </div>
+
+    <div id="pixError" hidden>
+      <div class="pix-err-ico">!</div>
+      <h2 class="center">O Pix não foi gerado</h2>
+      <p class="lead center" id="pixErrorMsg"></p>
+      <p class="lead center" style="margin-top:8px">Teu carrinho continua montado. Tenta de novo ou fecha de outro jeito:</p>
+      <div class="pix-alt">
+        <button class="btn-primary" id="pixRetry" type="button">Tentar gerar o Pix de novo</button>
+        <button class="btn-wa" id="pixErrWhats" type="button">Fechar pelo WhatsApp da loja</button>
+        <button class="ghost" id="pixErrCash" type="button">Pagar em dinheiro</button>
+        <button class="ghost" id="pixErrCard" type="button">Pagar no cartão (maquininha)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -806,6 +866,8 @@ var currentUser = null;    /* {id,email,role,nome,loja,whatsapp,status} */
 var pendingUser = null;
 var adminTechs = [], adminOrders = [];
 var orderRecorded = false, lastOrderText = '';
+var pixCharge = null;      /* {pedido_id,total,qr_code,qr_code_base64,signature,status} */
+var pixTimer = null, pixChecking = false, lastPaidText = '';
 var completingProfile = false;
 
 var state = { q:'', cat:'todas', onlyStock:false, sort:'recentes', cart:{}, mode:'motoboy',
@@ -1238,17 +1300,28 @@ function renderPay(){
     return;
   }
   btn.disabled=trocoInvalid;
+  if(state.pay==='pix'&&!trocoInvalid){
+    /* a cobrança do servidor é pelo valor das peças; taxa do motoboy, quando houver, acerta na entrega */
+    btn.textContent='Gerar Pix · '+money(t.sub);
+    var feeNote=(state.mode==='motoboy'&&t.fee>0)
+      ?' A taxa do motoboy ('+money(t.fee)+') não entra no Pix — acerta na entrega.'
+      :(state.mode==='motoboy'?' Motoboy grátis neste pedido.':' Retirada no balcão, sem taxa.');
+    $('pixPanelText').innerHTML='Ao fechar, gera o <b>QR Pix na hora</b> (Mercado Pago) pelo valor das peças ('+
+      money(t.sub)+'). Pagou, o pedido cai <b>PAGO</b> na loja e as peças ficam reservadas no teu nome.'+feeNote;
+    sub.textContent='Gera o QR Pix na hora; pagou, o pedido confirma sozinho como PAGO na loja.';
+    return;
+  }
   btn.textContent=trocoInvalid?'Confere o valor do troco':'Fechar pedido · '+money(t.total);
   sub.textContent=state.pay==='pix'
-    ?'O pedido fica registrado na loja; a chave Pix vai no WhatsApp pra tu pagar e reservar as peças.'
+    ?'Gera o QR Pix na hora; pagou, o pedido confirma sozinho como PAGO na loja.'
     :(state.pay==='dinheiro'
       ?'O pedido fica registrado na loja e vai pro WhatsApp dela com o troco combinado.'
       :'O pedido fica registrado na loja; o cartão passa na maquininha '+(state.mode==='retirada'?'na retirada.':'na entrega.'));
 }
 function paymentInfo(){
   var t=totals(),tv=trocoValue();
-  if(state.pay==='pix')return{kind:'pix',short:'Pix (chave pelo WhatsApp)',
-    line:'*Total no Pix: '+money(t.total)+'* — me manda a chave Pix pra pagar e reservar'};
+  if(state.pay==='pix')return{kind:'pix',short:'Pix (Mercado Pago)',
+    line:'*Total no Pix: '+money(t.sub)+'*'};
   if(state.pay==='dinheiro'){
     var onde=state.mode==='retirada'?'na retirada':'na entrega';
     var trocoTxt=tv===null||tv===t.total?'sem troco'
@@ -1288,7 +1361,171 @@ $('trocoChips').addEventListener('click',function(e){
   state.troco=b.dataset.troco;$('trocoInput').value=state.troco;renderPay();
 });
 
-/* fechar pedido: grava em pedidos no servidor e libera o WhatsApp */
+
+/* ---------- Pix automático via Mercado Pago (função checkout-pix no servidor) ----------
+   O navegador manda só ids e quantidades — preço e estoque o servidor confere.
+   QR e copia e cola são exatamente os que a função devolver; nada é inventado aqui. */
+function cartSignature(){
+  return cartIds().sort().map(function(id){return id+'x'+state.cart[id]}).join('|');
+}
+function pixApi(body){
+  return apiFetch('/functions/v1/checkout-pix',{method:'POST',body:body});
+}
+function pixErroTexto(err){
+  if(err&&err.data&&err.data.error)return String(err.data.error);
+  if(err&&err.network)return 'Sem conexão com o servidor. Confere tua internet e tenta de novo.';
+  return traduzErro(err,'Não consegui gerar o Pix agora. Tenta de novo ou fecha pelo WhatsApp.');
+}
+function showPixState(name){
+  $('pixWaiting').hidden=name!=='waiting';
+  $('pixSuccess').hidden=name!=='success';
+  $('pixError').hidden=name!=='error';
+}
+function stopPixPolling(){
+  if(pixTimer){clearTimeout(pixTimer);pixTimer=null}
+}
+function schedulePixPoll(){
+  stopPixPolling();
+  pixTimer=setTimeout(function(){checkPixStatus()},4000);
+}
+function openPixWaiting(){
+  showPixState('waiting');
+  var b64=String(pixCharge.qr_code_base64||'');
+  if(b64){
+    $('pixQrBox').hidden=false;
+    $('pixQrImg').src=b64.indexOf('data:')===0?b64:'data:image/png;base64,'+b64;
+  }else $('pixQrBox').hidden=true;
+  $('pixCode').value=pixCharge.qr_code||'';
+  $('pixTotal').textContent=money(pixCharge.total);
+  $('pixOrderLbl').textContent='Pedido #'+pixCharge.pedido_id+' · Gênesis Cell';
+  $('pixStatusMsg').textContent='Aguardando pagamento…';
+  $('pixModal').classList.add('on');
+  schedulePixPoll();
+}
+function pixFailed(msg){
+  stopPixPolling();
+  $('pixErrorMsg').textContent=msg;
+  showPixState('error');
+  $('pixModal').classList.add('on');
+}
+function paidOrderText(){
+  var t=totals(),lines=['*PEDIDO PAGO — GÊNESIS CELL · PEÇAS ATACADO*',
+    'Pedido #'+pixCharge.pedido_id];
+  if(currentUser)lines.push('Técnico: '+currentUser.nome+(currentUser.loja?' ('+currentUser.loja+')':''));
+  lines.push('');
+  cartIds().forEach(function(id){var pp=part(id),q=state.cart[id];
+    lines.push(q+'x '+pp.nome+' — '+money(pp.preco*q))});
+  lines.push('','Peças: '+money(t.sub));
+  if(state.mode==='retirada')lines.push('Retirada no balcão');
+  else if(t.free)lines.push('Motoboy: GRÁTIS');
+  else lines.push('Motoboy: '+money(t.fee)+' — taxa a acertar na entrega (o Pix foi das peças)');
+  lines.push('*PAGO no Pix: '+money(pixCharge.total)+'*','');
+  if(state.mode==='motoboy'){
+    lines.push('Entregar para: '+address.nome);
+    lines.push(address.rua+', '+address.num+(address.bairro?' — '+address.bairro:''));
+    if(address.ref)lines.push('Ref.: '+address.ref);
+    if(address.fone)lines.push('WhatsApp: '+address.fone);
+  }else lines.push('Cliente retira no balcão: '+(address.nome||(currentUser?currentUser.nome:'')));
+  return lines.join('\n');
+}
+function pixPaid(){
+  stopPixPolling();
+  pixCharge.status='pago';
+  lastPaidText=paidOrderText();
+  $('pixSuccessLead').textContent='Pedido #'+pixCharge.pedido_id+' · '+money(pixCharge.total)+
+    ' confirmados no Pix. As peças ficam reservadas no teu nome — avisa a loja no WhatsApp pra separar.';
+  $('pixOrderBox').textContent=lastPaidText;
+  showPixState('success');
+  $('pixModal').classList.add('on');
+  state.cart={};state.troco='';$('trocoInput').value='';orderRecorded=false;
+  renderGrid();renderCart();
+  loadParts().then(function(){renderQuick();renderCats();renderGrid();renderCart()}).catch(function(){});
+}
+function checkPixStatus(){
+  if(!pixCharge||pixCharge.status==='pago'||pixChecking)return;
+  if(!$('pixModal').classList.contains('on')||$('pixWaiting').hidden)return;
+  pixChecking=true;
+  pixApi({action:'status',pedido_id:pixCharge.pedido_id}).then(function(data){
+    pixChecking=false;
+    if(data&&data.status==='pago'){pixPaid();return}
+    if(data&&(data.status==='erro_pagamento'||data.status==='cancelado'||data.status==='cancelled'||data.status==='rejected')){
+      pixFailed('O pagamento do pedido #'+pixCharge.pedido_id+' não foi confirmado pelo Mercado Pago. '+
+        'Se tu já pagou, chama a loja no WhatsApp com o número do pedido.');
+      return;
+    }
+    $('pixStatusMsg').textContent='Aguardando pagamento…';
+    schedulePixPoll();
+  }).catch(function(){
+    pixChecking=false;
+    $('pixStatusMsg').textContent='Sem conexão agora — tentando de novo…';
+    schedulePixPoll();
+  });
+}
+function gerarPix(force){
+  var sig=cartSignature();
+  if(!force&&pixCharge&&pixCharge.status==='aguardando_pagamento'&&pixCharge.signature===sig){
+    closeSheet();openPixWaiting();return;
+  }
+  var btn=$('checkoutBtn'),retry=$('pixRetry');
+  busy(btn,true,'Gerando Pix…');
+  if(!$('pixError').hidden)busy(retry,true,'Gerando Pix…');
+  var items=cartIds().map(function(id){return{id:part(id).id,qtd:state.cart[id]}});
+  pixApi({items:items}).then(function(data){
+    busy(btn,false);busy(retry,false);renderPay();
+    if(!data||data.error)throw apiError(502,{error:(data&&data.error)||'Não consegui gerar o Pix agora.'});
+    if(!data.pedido_id||(!data.qr_code&&!data.qr_code_base64)){
+      throw apiError(502,{error:'A loja não devolveu o QR do Pix. Tenta de novo ou fecha pelo WhatsApp.'});
+    }
+    pixCharge={pedido_id:data.pedido_id,total:Number(data.total)||totals().sub,
+      qr_code:data.qr_code||'',qr_code_base64:data.qr_code_base64||'',
+      signature:sig,status:'aguardando_pagamento'};
+    closeSheet();
+    openPixWaiting();
+  }).catch(function(err){
+    busy(btn,false);busy(retry,false);renderPay();
+    pixFailed(pixErroTexto(err));
+  });
+}
+$('pixCopy').onclick=function(){
+  var code=$('pixCode').value;
+  if(navigator.clipboard&&code)navigator.clipboard.writeText(code);
+  $('pixCode').select();
+  toast('Código Pix copiado — cola no app do banco');
+};
+$('pixVerify').onclick=function(){
+  stopPixPolling();
+  $('pixStatusMsg').textContent='Conferindo o pagamento…';
+  checkPixStatus();
+};
+$('pixClose').onclick=function(){
+  stopPixPolling();
+  $('pixModal').classList.remove('on');
+  toast(pixCharge?'Pedido #'+pixCharge.pedido_id+' aguardando pagamento. Teu carrinho continua montado.'
+    :'Teu carrinho continua montado.');
+};
+$('pixWaBtn').onclick=function(){
+  window.open('https://api.whatsapp.com/send?phone='+LOJA_WHATS+'&text='+
+    encodeURIComponent(lastPaidText||'Oi! Acabei de pagar meu pedido no Pix pelo site.'),'_blank');
+};
+$('pixDoneClose').onclick=function(){
+  $('pixModal').classList.remove('on');
+  toast('Pedido pago e reservado. Bora pra próxima bancada!');
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+$('pixRetry').onclick=function(){gerarPix(true)};
+$('pixErrWhats').onclick=function(){
+  window.open('https://api.whatsapp.com/send?phone='+LOJA_WHATS+'&text='+
+    encodeURIComponent('Oi! Tentei pagar no Pix pelo site e não consegui. Segue meu pedido:\n\n'+orderText()),'_blank');
+};
+function pixFallback(pay,msg){
+  state.pay=pay;
+  $('pixModal').classList.remove('on');
+  openSheet();renderPay();toast(msg);
+}
+$('pixErrCash').onclick=function(){pixFallback('dinheiro','Fechando em dinheiro — confere o troco e toca em Fechar pedido.')};
+$('pixErrCard').onclick=function(){pixFallback('cartao','Fechando no cartão — passa na maquininha da loja.')};
+
+/* fechar pedido: Pix gera a cobrança; dinheiro/cartão grava em pedidos e libera o WhatsApp */
 $('checkoutBtn').onclick=function(){
   var t=totals();if(!t.count)return;
   if(!currentUser||currentUser.role!=='tecnico'){
@@ -1305,6 +1542,7 @@ $('checkoutBtn').onclick=function(){
     $('addrSec').scrollIntoView({behavior:'smooth',block:'center'});
     return;
   }
+  if(state.pay==='pix'){gerarPix(false);return}
   if(orderRecorded)return;
   var btn=$('checkoutBtn');busy(btn,true,'Registrando pedido…');
   var info=paymentInfo();
@@ -1413,7 +1651,8 @@ function enterAdmin(){
   });
 }
 function logout(msg){
-  currentUser=null;pendingUser=null;completingProfile=false;
+  stopPixPolling();$('pixModal').classList.remove('on');
+  currentUser=null;pendingUser=null;completingProfile=false;pixCharge=null;
   state.cart={};PARTS=[];partsLoaded=false;$('grid').innerHTML='';closeSheet();
   signOut().then(function(){
     showGate('Entrar');
@@ -1633,6 +1872,9 @@ function orderItensTexto(o){
     }
     return txt;
   }
+  if(itens&&Array.isArray(itens.items))return itens.items.map(function(i){
+    return esc((i.qtd||1)+'x '+(i.nome||'peça'))+(i.modelo?' · '+esc(i.modelo):'');
+  }).join(', ');
   if(Array.isArray(itens))return itens.map(function(i){
     return typeof i==='string'?esc(i):esc((i.qtd||1)+'x '+(i.nome||'peça'));
   }).join(', ');
@@ -1646,7 +1888,10 @@ function orderTecnicoTexto(o){
   }
   return 'Técnico';
 }
-var ORDER_FLOW={'novo':{next:'separando',label:'Separar peças',chip:'Novo'},
+var ORDER_FLOW={'aguardando_pagamento':{next:null,label:'',chip:'Aguardando pagamento Pix'},
+  'pago':{next:'separando',label:'Separar peças',chip:'PAGO no Pix'},
+  'erro_pagamento':{next:null,label:'',chip:'Erro no pagamento'},
+  'novo':{next:'separando',label:'Separar peças',chip:'Novo'},
   'separando':{next:'saiu',label:'Saiu pra entrega',chip:'Separando'},
   'saiu':{next:'entregue',label:'Marcar entregue',chip:'Saiu pra entrega'},
   'entregue':{next:null,label:'',chip:'Entregue'}};
@@ -1680,7 +1925,7 @@ function renderAdmin(){
       '<br>'+esc(fmtData(o.created_at))+' · <b style="color:var(--ink)">'+esc(flow.chip)+'</b></p></div>'+
       '<span class="order-total">'+money(o.total)+'</span>'+
       (flow.next?'<button class="btn-approve" data-advance="'+esc(o.id)+'">'+esc(flow.label)+'</button>'
-        :'<span class="st st-aprovado">Entregue</span>')+
+        :'<span class="st st-'+esc(o.status)+'">'+esc(flow.chip)+'</span>')+
       '</div>';
   }).join(''):'<p style="color:var(--mut);font-size:14px;padding:10px 0">Nenhum pedido ainda. Os pedidos dos técnicos aprovados aparecem aqui.</p>';
   renderAdminParts();
