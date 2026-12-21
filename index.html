@@ -703,18 +703,18 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
     <h2>Mensalidade do programa</h2>
     <p class="sec-sub">Assinatura do sistema da loja — catálogo de peças no atacado, cadastro de técnicos aprovados e pedidos. Esta área é só do lojista.</p>
     <div class="mens-grid">
-      <div class="mens-box"><span>Valor da mensalidade</span><b>R$ 39,90</b><small>Por ciclo de uso do programa.</small></div>
+      <div class="mens-box"><span>Valor da mensalidade</span><b>R$ 69,90</b><small>Por ciclo de uso do programa.</small></div>
       <div class="mens-box"><span>Dias disponíveis</span><b>29 dias</b><small>Dias de sistema incluídos em cada ciclo pago.</small></div>
     </div>
     <p class="mens-status" id="mensStatus"><span aria-hidden="true">●</span><span id="mensStatusText"><b>Pronta pra ativar.</b> Toca em Pagar mensalidade, escaneia o QR no app do banco e autoriza — assim que o Pix confirmar, os 29 dias são liberados.</span></p>
-    <button class="btn-mensalidade" id="btnMensalidade" type="button">Pagar mensalidade · R$ 39,90</button>
+    <button class="btn-mensalidade" id="btnMensalidade" type="button">Pagar mensalidade · R$ 69,90</button>
     <p class="mens-error" id="mensError" role="alert"></p>
 
     <div class="mens-pix" id="mensPixPanel" hidden>
       <h3>Autoriza a mensalidade no Pix</h3>
       <p class="lead">Escaneia o QR ou usa o copia e cola no app do teu banco. A confirmação chega sozinha nesta tela.</p>
       <div class="qr" id="mensQrBox"><img id="mensQrImg" alt="QR Code Pix da mensalidade do programa"></div>
-      <p class="pix-amount">Mensalidade do programa<b id="mensTotal">R$ 39,90</b></p>
+      <p class="pix-amount">Mensalidade do programa<b id="mensTotal">R$ 69,90</b></p>
       <p class="mens-ref" id="mensRef"></p>
       <div class="copybox">
         <input id="mensCode" readonly aria-label="Código Pix copia e cola da mensalidade">
@@ -1799,7 +1799,7 @@ $('pixErrPessoal').onclick=function(){pixFallback('pessoal','Fechando em pagamen
    POST na mesma função checkout-pix, com a Authorization da sessão do lojista
    (o apiFetch já manda o Bearer da sessão). A cobrança é da conta do programa;
    o Pix das vendas de peças continua fora, pra conta do lojista. */
-var MENS_VALOR = 39.90;
+var MENS_VALOR = 69.90;
 function mensErroTexto(err){
   if(err&&err.network)return 'Sem conexão com o servidor. Confere tua internet e tenta de novo.';
   if(err&&(err.status===401||err.status===403))
