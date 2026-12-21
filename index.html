@@ -556,6 +556,46 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
 .field-hint{font-size:12.5px;color:var(--mut);line-height:1.5;margin-top:6px;font-weight:600}
 .pass-form{max-width:420px}
 .pass-form .btn-primary{margin-top:4px}
+
+/* ---------- engrenagem de configurações / perfil ---------- */
+.gear-btn{width:42px;height:42px;min-height:42px;border-radius:50%;background:#eef3f9;
+  border:1.5px solid var(--line);color:#33465e;display:inline-flex;align-items:center;
+  justify-content:center;flex:none;transition:.15s}
+.gear-btn:hover{border-color:var(--brand);color:var(--blue)}
+.admin-actions{align-items:center}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.modal-head h2{margin-bottom:0}
+.menu-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 14px;
+  margin-bottom:10px;transition:.15s}
+.menu-row:hover{border-color:var(--brand);background:#f4f8fd}
+.menu-ico{flex:none;width:42px;height:42px;border-radius:11px;background:#eaf3fd;color:var(--blue);
+  display:flex;align-items:center;justify-content:center}
+.menu-txt{flex:1;min-width:0}
+.menu-txt b{font-size:15px;display:block}
+.menu-txt span{font-size:12.5px;color:var(--mut);line-height:1.4;display:block;margin-top:1px}
+.menu-chev{flex:none;color:#93a5ba}
+#addPartModal .modal-card{max-width:560px}
+#addPartModal .add-part{border:0;background:none;padding:6px 0 0;margin:0}
+#mensModal .mens-status{margin-top:14px}
+
+/* ---------- faixa discreta da mensalidade (topo do painel) ---------- */
+.mens-strip{display:flex;align-items:center;gap:10px;margin-top:18px;
+  background:linear-gradient(90deg,#e3eefb,#f4f8fd);border:1.5px solid #bcd9f5;
+  border-radius:14px;padding:9px 10px 9px 14px}
+.mens-strip-info{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;padding:2px 0}
+.mens-dot{width:9px;height:9px;border-radius:50%;background:#d99a26;
+  box-shadow:0 0 0 3px rgba(217,154,38,.22);flex:none}
+.mens-dot.ok{background:#6aa84f;box-shadow:0 0 0 3px rgba(106,168,79,.2)}
+.mens-strip-txt{min-width:0;line-height:1.3}
+.mens-strip-txt>b{font-size:14.5px;font-weight:800;display:block}
+.mens-strip-txt>span{font-size:12.5px;color:var(--mut);font-weight:600;display:block}
+.mens-strip-btn{flex:none;background:var(--brand);color:#fff;font-weight:800;font-size:13.5px;
+  padding:10px 18px;border-radius:999px;min-height:40px;transition:.15s}
+.mens-strip-btn:hover{background:#084a8c}
+.mens-strip-btn:active{transform:scale(.97)}
+.mens-strip-btn:disabled{background:#dcebcf;color:#3d6128;cursor:default;transform:none}
+.admin .stats{margin-top:12px}
 </style>
 </head>
 <body class="locked">
@@ -665,7 +705,7 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
       <button class="back-link" id="ownerRecBack" type="button">← Voltar</button>
       <h2 class="gate-h2">Senha da loja</h2>
       <p class="gate-lead">A conta da loja é <b>interna do programa</b> — ela não tem e-mail de verdade, então <b>não existe link de recuperação</b> pra ela. É de propósito: ninguém de fora consegue tomar o painel pedindo um link.</p>
-      <p class="gate-lead">Esqueceu a senha e não está logado em nenhum aparelho? <b>Fala com o suporte do programa</b> (quem instalou o sistema pra loja): ele redefine a senha direto no servidor e te passa a nova. Depois de entrar, troca pra uma que tu lembra em <b>Painel da loja → Segurança da conta</b>.</p>
+      <p class="gate-lead">Esqueceu a senha e não está logado em nenhum aparelho? <b>Fala com o suporte do programa</b> (quem instalou o sistema pra loja): ele redefine a senha direto no servidor e te passa a nova. Depois de entrar, troca pra uma que tu lembra em <b>Painel da loja → engrenagem de configurações → Segurança da conta</b>.</p>
       <p class="gate-lead" style="margin-bottom:0">Ainda está logado em algum aparelho? Entra por ele e troca a senha no painel — não precisa do suporte.</p>
     </div>
 
@@ -688,8 +728,17 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
     <div class="admin-actions">
       <button class="pill-btn primary" id="adminViewParts" type="button">Ver peças</button>
       <button class="pill-btn" id="adminViewCatalog" type="button">Ver cardápio</button>
+      <button class="gear-btn" id="adminSettings" type="button" aria-label="Configurações da loja" title="Configurações da loja"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="pill-btn" id="adminLogout" type="button">Sair</button>
     </div>
+  </div>
+
+  <div class="mens-strip" id="mensStrip">
+    <button class="mens-strip-info" id="mensStripInfo" type="button" aria-label="Ver detalhes da mensalidade do programa">
+      <span class="mens-dot" id="mensStripDot" aria-hidden="true"></span>
+      <span class="mens-strip-txt"><b>Mensalidade do programa</b><span id="mensStripText">R$ 69,90 · 29 dias de sistema</span></span>
+    </button>
+    <button class="mens-strip-btn" id="mensStripBtn" type="button">Pagar</button>
   </div>
 
   <div class="stats">
@@ -699,60 +748,7 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
   </div>
   <p class="admin-alert" id="adminAlert" role="status"></p>
 
-  <section class="admin-sec mensalidade" aria-label="Mensalidade do programa">
-    <h2>Mensalidade do programa</h2>
-    <p class="sec-sub">Assinatura do sistema da loja — catálogo de peças no atacado, cadastro de técnicos aprovados e pedidos. Esta área é só do lojista.</p>
-    <div class="mens-grid">
-      <div class="mens-box"><span>Valor da mensalidade</span><b>R$ 69,90</b><small>Por ciclo de uso do programa.</small></div>
-      <div class="mens-box"><span>Dias disponíveis</span><b>29 dias</b><small>Dias de sistema incluídos em cada ciclo pago.</small></div>
-    </div>
-    <p class="mens-status" id="mensStatus"><span aria-hidden="true">●</span><span id="mensStatusText"><b>Pronta pra ativar.</b> Toca em Pagar mensalidade, escaneia o QR no app do banco e autoriza — assim que o Pix confirmar, os 29 dias são liberados.</span></p>
-    <button class="btn-mensalidade" id="btnMensalidade" type="button">Pagar mensalidade · R$ 69,90</button>
-    <p class="mens-error" id="mensError" role="alert"></p>
 
-    <div class="mens-pix" id="mensPixPanel" hidden>
-      <h3>Autoriza a mensalidade no Pix</h3>
-      <p class="lead">Escaneia o QR ou usa o copia e cola no app do teu banco. A confirmação chega sozinha nesta tela.</p>
-      <div class="qr" id="mensQrBox"><img id="mensQrImg" alt="QR Code Pix da mensalidade do programa"></div>
-      <p class="pix-amount">Mensalidade do programa<b id="mensTotal">R$ 69,90</b></p>
-      <p class="mens-ref" id="mensRef"></p>
-      <div class="copybox">
-        <input id="mensCode" readonly aria-label="Código Pix copia e cola da mensalidade">
-        <button id="mensCopy" type="button">Copiar</button>
-      </div>
-      <p class="pix-wait"><i></i><span id="mensWaitMsg">Aguardando pagamento…</span></p>
-      <div class="mens-actions">
-        <button class="ghost" id="mensVerify" type="button">Já paguei — verificar agora</button>
-        <button class="ghost" id="mensNew" type="button">Gerar um novo Pix</button>
-        <button class="ghost" id="mensClose" type="button">Fechar e pagar depois</button>
-      </div>
-    </div>
-
-    <div class="mens-success" id="mensSuccess" hidden>
-      <div class="check">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-      </div>
-      <p><span class="paid-badge">PAGO</span></p>
-      <h3>Mensalidade paga — 29 dias liberados</h3>
-      <p id="mensSuccessText">Pagamento confirmado. O programa está ativo por este ciclo de 29 dias.</p>
-    </div>
-
-    <p class="mens-note">O Pix da mensalidade cai na <b>conta do programa</b> (serviço do sistema), via Mercado Pago. As vendas de peças são separadas: o Pix das peças será ativado na conta do lojista.</p>
-  </section>
-
-  <section class="admin-sec" aria-label="Segurança da conta">
-    <h2>Segurança da conta</h2>
-    <p class="sec-sub">Troca a senha da loja aqui, já logado — vale na hora pro próximo login. A conta da loja não tem e-mail de recuperação: se esquecer a senha e sair de todos os aparelhos, só o suporte do programa redefine no servidor. Guarda a senha num lugar seguro.</p>
-    <form class="pass-form" id="ownerPassForm" novalidate>
-      <p class="form-error" id="ownerPassError"></p>
-      <p class="form-ok" id="ownerPassOk" role="status"></p>
-      <div class="field"><label for="ownerPassNew">Nova senha da loja</label>
-        <input id="ownerPassNew" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
-      <div class="field"><label for="ownerPassNew2">Repete a nova senha</label>
-        <input id="ownerPassNew2" type="password" autocomplete="new-password" placeholder="A mesma senha de novo"></div>
-      <button class="btn-primary" type="submit">Trocar senha da loja</button>
-    </form>
-  </section>
 
   <section class="admin-sec">
     <h2>Técnicos cadastrados</h2>
@@ -773,31 +769,6 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
         <p class="sec-sub" style="margin-bottom:0">O catálogo do jeito que o técnico aprovado vê. Ajusta o preço de atacado e a quantidade em estoque aqui — salva no servidor e muda no cardápio na hora.</p>
       </div>
     </div>
-    <form class="add-part" id="addPartForm" novalidate>
-        <h3>Adicionar peça</h3>
-        <p class="form-error" id="addPartError"></p>
-        <div class="add-grid">
-          <div class="field full"><label for="apNome">Nome da peça</label>
-            <input id="apNome" placeholder="Ex.: Tela Galaxy A54 5G OLED"></div>
-          <div class="field"><label for="apModelo">Modelo</label>
-            <input id="apModelo" placeholder="Ex.: Galaxy A54"></div>
-          <div class="field"><label for="apCategoria">Categoria</label>
-            <select id="apCategoria">
-              <option>Telas</option><option>Baterias</option><option>Conectores de carga</option>
-              <option>Câmeras</option><option>Tampas traseiras</option><option>Flex</option><option>Outros</option>
-            </select></div>
-          <div class="field"><label for="apPreco">Preço de atacado (R$)</label>
-            <input id="apPreco" inputmode="decimal" placeholder="Ex.: 159,00"></div>
-          <div class="field"><label for="apEstoque">Quantidade em estoque</label>
-            <input id="apEstoque" inputmode="numeric" placeholder="Ex.: 10"></div>
-          <div class="field full"><label for="apFotoFile">Foto da peça (do celular ou computador)</label>
-            <input class="file-in" id="apFotoFile" type="file" accept="image/*">
-            <img class="foto-preview" id="apFotoPreview" alt="Prévia da foto da peça" hidden></div>
-          <div class="field full"><label for="apFoto">…ou link da foto (opcional)</label>
-            <input id="apFoto" inputmode="url" placeholder="Vazio usa a foto padrão da categoria"></div>
-        </div>
-        <button class="btn-primary" type="submit">Cadastrar peça</button>
-      </form>
       <div class="parts-tools">
       <div class="parts-search">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#93a5ba" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -828,6 +799,7 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
       <span class="profile-txt"><b id="profileName">Técnico</b><span id="profileRole">Técnico aprovado</span></span>
       <button class="pill-btn primary" id="profileAdmin" type="button" hidden>Painel da loja</button>
       <button class="pill-btn" id="profileOrders" type="button">Meus pedidos</button>
+      <button class="gear-btn" id="profileSettings" type="button" aria-label="Meu perfil e configurações" title="Meu perfil e configurações"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="pill-btn" id="logoutBtn" type="button">Sair</button>
     </div>
   </div>
@@ -865,8 +837,7 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
   <section class="grid" id="grid" aria-live="polite"></section>
 
   <footer class="foot">
-    <p style="margin-bottom:6px"><button class="link-btn" id="howItWorks" type="button">Como funciona: reserva, pagamento e cancelamento</button>
-    · <button class="link-btn" id="openPassModal" type="button">Trocar minha senha</button></p>
+    <p style="margin-bottom:6px"><button class="link-btn" id="howItWorks" type="button">Como funciona: reserva, pagamento e cancelamento</button></p>
     <span class="foot-info"><span>Av. Brasil, 95 · <a href="tel:+5594981297103">(94) 98129-7103</a></span>
     <button class="owner-entry" id="footAdmin" type="button" aria-label="Acesso da loja" title="Acesso da loja"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/></svg></button></span>
   </footer>
@@ -1077,6 +1048,132 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
       <button class="btn-primary" type="submit">Salvar nova senha</button>
     </form>
     <button class="ghost" id="passClose" type="button">Fechar</button>
+  </div>
+</div>
+
+<!-- modal mensalidade: detalhes e Pix (no painel fica só a faixa discreta) -->
+<div class="modal" id="mensModal" role="dialog" aria-label="Mensalidade do programa">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Mensalidade do programa</h2>
+      <button class="x" id="mensModalClose" type="button" aria-label="Fechar mensalidade">×</button></div>
+    <p class="lead">R$ 69,90 por ciclo de 29 dias — assinatura do sistema da loja (catálogo de peças, técnicos aprovados e pedidos). Só o lojista vê esta área.</p>
+  <p class="mens-status" id="mensStatus"><span aria-hidden="true">●</span><span id="mensStatusText"><b>Pronta pra ativar.</b> Toca em Pagar mensalidade, escaneia o QR no app do banco e autoriza — assim que o Pix confirmar, os 29 dias são liberados.</span></p>
+  <button class="btn-mensalidade" id="btnMensalidade" type="button">Pagar mensalidade · R$ 69,90</button>
+  <p class="mens-error" id="mensError" role="alert"></p>
+
+  <div class="mens-pix" id="mensPixPanel" hidden>
+    <h3>Autoriza a mensalidade no Pix</h3>
+    <p class="lead">Escaneia o QR ou usa o copia e cola no app do teu banco. A confirmação chega sozinha nesta tela.</p>
+    <div class="qr" id="mensQrBox"><img id="mensQrImg" alt="QR Code Pix da mensalidade do programa"></div>
+    <p class="pix-amount">Mensalidade do programa<b id="mensTotal">R$ 69,90</b></p>
+    <p class="mens-ref" id="mensRef"></p>
+    <div class="copybox">
+      <input id="mensCode" readonly aria-label="Código Pix copia e cola da mensalidade">
+      <button id="mensCopy" type="button">Copiar</button>
+    </div>
+    <p class="pix-wait"><i></i><span id="mensWaitMsg">Aguardando pagamento…</span></p>
+    <div class="mens-actions">
+      <button class="ghost" id="mensVerify" type="button">Já paguei — verificar agora</button>
+      <button class="ghost" id="mensNew" type="button">Gerar um novo Pix</button>
+      <button class="ghost" id="mensClose" type="button">Fechar e pagar depois</button>
+    </div>
+  </div>
+
+  <div class="mens-success" id="mensSuccess" hidden>
+    <div class="check">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <p><span class="paid-badge">PAGO</span></p>
+    <h3>Mensalidade paga — 29 dias liberados</h3>
+    <p id="mensSuccessText">Pagamento confirmado. O programa está ativo por este ciclo de 29 dias.</p>
+  </div>
+
+  <p class="mens-note">O Pix da mensalidade cai na <b>conta do programa</b> (serviço do sistema), via Mercado Pago. As vendas de peças são separadas: o Pix das peças será ativado na conta do lojista.</p>
+  </div>
+</div>
+
+<!-- configurações da loja (engrenagem do painel): o que não fica exposto -->
+<div class="modal" id="settingsModal" role="dialog" aria-label="Configurações da loja">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Configurações da loja</h2>
+      <button class="x" id="settingsClose" type="button" aria-label="Fechar configurações">×</button></div>
+    <div style="margin-top:12px">
+      <button class="menu-row" id="settingsAddPart" type="button">
+        <span class="menu-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="menu-txt"><b>Adicionar peça</b><span>Peça nova no catálogo, com foto do celular ou computador</span></span>
+        <svg class="menu-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <button class="menu-row" id="settingsSecurity" type="button">
+        <span class="menu-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+        <span class="menu-txt"><b>Segurança da conta</b><span>Trocar a senha da loja</span></span>
+        <svg class="menu-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- adicionar peça (dentro da engrenagem) -->
+<div class="modal" id="addPartModal" role="dialog" aria-label="Adicionar peça">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Adicionar peça</h2>
+      <button class="x" id="addPartClose" type="button" aria-label="Fechar adicionar peça">×</button></div>
+  <form class="add-part" id="addPartForm" novalidate>
+      <p class="form-error" id="addPartError"></p>
+      <div class="add-grid">
+        <div class="field full"><label for="apNome">Nome da peça</label>
+          <input id="apNome" placeholder="Ex.: Tela Galaxy A54 5G OLED"></div>
+        <div class="field"><label for="apModelo">Modelo</label>
+          <input id="apModelo" placeholder="Ex.: Galaxy A54"></div>
+        <div class="field"><label for="apCategoria">Categoria</label>
+          <select id="apCategoria">
+            <option>Telas</option><option>Baterias</option><option>Conectores de carga</option>
+            <option>Câmeras</option><option>Tampas traseiras</option><option>Flex</option><option>Outros</option>
+          </select></div>
+        <div class="field"><label for="apPreco">Preço de atacado (R$)</label>
+          <input id="apPreco" inputmode="decimal" placeholder="Ex.: 159,00"></div>
+        <div class="field"><label for="apEstoque">Quantidade em estoque</label>
+          <input id="apEstoque" inputmode="numeric" placeholder="Ex.: 10"></div>
+        <div class="field full"><label for="apFotoFile">Foto da peça (do celular ou computador)</label>
+          <input class="file-in" id="apFotoFile" type="file" accept="image/*">
+          <img class="foto-preview" id="apFotoPreview" alt="Prévia da foto da peça" hidden></div>
+        <div class="field full"><label for="apFoto">…ou link da foto (opcional)</label>
+          <input id="apFoto" inputmode="url" placeholder="Vazio usa a foto padrão da categoria"></div>
+      </div>
+      <button class="btn-primary" type="submit">Cadastrar peça</button>
+    </form>
+  </div>
+</div>
+
+<!-- segurança da conta da loja (dentro da engrenagem) -->
+<div class="modal" id="ownerPassModal" role="dialog" aria-label="Segurança da conta">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Segurança da conta</h2>
+      <button class="x" id="ownerPassClose" type="button" aria-label="Fechar segurança da conta">×</button></div>
+  <p class="lead" style="margin-bottom:14px">Troca a senha da loja aqui, já logado — vale na hora pro próximo login. A conta da loja não tem e-mail de recuperação: se esquecer a senha e sair de todos os aparelhos, só o suporte do programa redefine no servidor. Guarda a senha num lugar seguro.</p>
+  <form class="pass-form" id="ownerPassForm" novalidate>
+    <p class="form-error" id="ownerPassError"></p>
+    <p class="form-ok" id="ownerPassOk" role="status"></p>
+    <div class="field"><label for="ownerPassNew">Nova senha da loja</label>
+      <input id="ownerPassNew" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+    <div class="field"><label for="ownerPassNew2">Repete a nova senha</label>
+      <input id="ownerPassNew2" type="password" autocomplete="new-password" placeholder="A mesma senha de novo"></div>
+    <button class="btn-primary" type="submit">Trocar senha da loja</button>
+  </form>
+  </div>
+</div>
+
+<!-- meu perfil (engrenagem do técnico): dados e troca de senha -->
+<div class="modal" id="profileModal" role="dialog" aria-label="Meu perfil">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Meu perfil</h2>
+      <button class="x" id="profileClose" type="button" aria-label="Fechar meu perfil">×</button></div>
+    <div class="pending-who" id="profileWho" style="margin:6px 0 14px"></div>
+    <button class="menu-row" id="openPassModal" type="button">
+      <span class="menu-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+      <span class="menu-txt"><b>Trocar minha senha</b><span>A senha nova vale na hora pro próximo login</span></span>
+      <svg class="menu-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button class="ghost" id="profileModalClose" type="button">Fechar</button>
   </div>
 </div>
 
@@ -1828,6 +1925,7 @@ function scheduleMensPoll(){
 function mensSetStatus(html,ok){
   $('mensStatusText').innerHTML=html;
   $('mensStatus').classList.toggle('ok',!!ok);
+  syncMensStrip();
 }
 function mensButtonIdle(){
   var btn=$('btnMensalidade');
@@ -1835,6 +1933,7 @@ function mensButtonIdle(){
   btn.textContent=(mensCharge&&mensCharge.status==='aguardando_pagamento')
     ?'Continuar pagamento da mensalidade'
     :'Pagar mensalidade · '+money(MENS_VALOR);
+  syncMensStrip();
 }
 function openMensPix(){
   if(!mensCharge)return;
@@ -1881,6 +1980,7 @@ function mensPaid(vigenciaAte,scroll){
   }else{
     btn.disabled=false;btn.textContent='Renovar mensalidade · '+money(MENS_VALOR);
   }
+  syncMensStrip();
   if(scroll!==false)$('mensSuccess').scrollIntoView({behavior:'smooth',block:'center'});
 }
 /* vigência guardada no servidor: recarregou, continua mostrando o vencimento */
@@ -1961,6 +2061,7 @@ function gerarMensalidade(force){
   stopMensPolling();
   var btn=$('btnMensalidade');
   btn.disabled=true;btn.textContent='Gerando Pix da mensalidade…';
+  syncMensStrip();
   pixApi({action:'mensalidade'}).then(function(data){
     mensGenerating=false;
     if(data&&data.status==='pago'&&data.vigencia_ate){mensPaid(data.vigencia_ate);return}
@@ -1992,6 +2093,7 @@ $('mensVerify').onclick=function(){
 $('mensClose').onclick=function(){
   stopMensPolling();
   $('mensPixPanel').hidden=true;
+  $('mensModal').classList.remove('on');
   mensSetStatus('<b>Pix da mensalidade gerado e aguardando.</b> '+
     'Toca em Continuar pagamento pra ver o QR de novo — os 29 dias liberam quando o Pix confirmar.');
   mensButtonIdle();
@@ -2002,6 +2104,42 @@ $('mensCopy').onclick=function(){
   $('mensCode').select();
   toast('Código Pix da mensalidade copiado — cola no app do banco');
 };
+
+/* faixa discreta da mensalidade no topo do painel: estado curto + botãozinho
+   de pagar. Detalhes e Pix moram no modal — a faixa chama atenção sem virar
+   um painelzão ocupando a tela do lojista. */
+function syncMensStrip(){
+  var t=$('mensStripText'),b=$('mensStripBtn'),dot=$('mensStripDot');
+  if(!t||!b||!dot)return;
+  var dias=mensDiasRestantes();
+  var pago=mensCharge&&mensCharge.status==='pago';
+  var aguardando=mensCharge&&mensCharge.status==='aguardando_pagamento';
+  dot.classList.toggle('ok',!!(pago&&dias!=null&&dias>0));
+  if(mensGenerating){
+    t.textContent='Gerando o Pix…';b.disabled=true;b.textContent='Gerando…';
+  }else if(pago&&dias!=null&&dias>3){
+    t.innerHTML='<b>Ativa</b> · '+dias+' dias restantes';
+    b.disabled=true;b.textContent='Ativa';
+  }else if(pago&&dias!=null&&dias>0){
+    t.innerHTML='<b>Vence em '+dias+(dias===1?' dia':' dias')+'</b> · renova pra não parar';
+    b.disabled=false;b.textContent='Renovar';
+  }else if(aguardando){
+    t.innerHTML='<b>Pix aguardando pagamento</b> · '+money(mensCharge.total);
+    b.disabled=false;b.textContent='Continuar';
+  }else if(mensVigenciaAte&&new Date(mensVigenciaAte).getTime()<=Date.now()){
+    t.innerHTML='<b>Vencida</b> · paga pra liberar mais 29 dias';
+    b.disabled=false;b.textContent='Pagar';
+  }else{
+    t.textContent=money(MENS_VALOR)+' · 29 dias de sistema';
+    b.disabled=false;b.textContent='Pagar';
+  }
+}
+$('mensStripBtn').onclick=function(){
+  $('mensModal').classList.add('on');
+  gerarMensalidade(false);
+};
+$('mensStripInfo').onclick=function(){$('mensModal').classList.add('on')};
+$('mensModalClose').onclick=function(){$('mensModal').classList.remove('on')};
 
 /* fechar pedido em pagamento pessoal: o SERVIDOR confere preço/estoque,
    baixa o estoque como RESERVA (24h) e grava o pedido — dois técnicos não
@@ -2189,7 +2327,7 @@ $('howItWorks').onclick=function(){$('infoModal').classList.add('on')};
 $('infoClose').onclick=function(){$('infoModal').classList.remove('on')};
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
-  ['myOrdersModal','infoModal','doneModal','passModal'].forEach(function(id){$(id).classList.remove('on')});
+  ['myOrdersModal','infoModal','doneModal','passModal','mensModal','settingsModal','addPartModal','ownerPassModal','profileModal'].forEach(function(id){$(id).classList.remove('on')});
   closeSheet();
 });
 
@@ -2249,6 +2387,7 @@ function enterAdmin(){
   document.body.classList.add('admin-screen');
   window.scrollTo(0,0);
   renderAdminLoading();
+  syncMensStrip();
   loadMensalidade();
   loadAdminData().then(renderAdmin).catch(function(err){
     toast(traduzErro(err,'Não consegui carregar os dados da loja.'));
@@ -2257,6 +2396,7 @@ function enterAdmin(){
 }
 function logout(msg){
   stopPixPolling();$('pixModal').classList.remove('on');
+  ['mensModal','settingsModal','addPartModal','ownerPassModal','profileModal'].forEach(function(id){$(id).classList.remove('on')});
   stopMensPolling();mensCharge=null;mensVigenciaAte=null;
   $('mensSuccess').hidden=true;$('mensPixPanel').hidden=true;mensHideError();
   mensSetStatus('<b>Pronta pra ativar.</b> Toca em Pagar mensalidade, escaneia o QR no app do banco e autoriza — assim que o Pix confirmar, os 29 dias são liberados.');
@@ -2425,9 +2565,37 @@ $('ownerPassForm').addEventListener('submit',function(e){
 });
 $('openPassModal').onclick=function(){
   hideError($('passError'));$('passNew').value='';$('passNew2').value='';
+  $('profileModal').classList.remove('on');
   $('passModal').classList.add('on');
 };
 $('passClose').onclick=function(){$('passModal').classList.remove('on')};
+
+/* engrenagem do perfil (técnico no cardápio): dados da conta e troca de senha */
+$('profileSettings').onclick=function(){
+  if(!currentUser)return;
+  var u=currentUser;
+  $('profileWho').innerHTML='<b>'+esc(u.nome)+'</b> '+
+    (u.role==='lojista'?'<span class="st st-aprovado">Loja</span>':statusChip(u.status||'aprovado'))+
+    (u.loja?'<br>'+esc(u.loja):'')+
+    (u.whatsapp?'<br>WhatsApp '+esc(u.whatsapp):'')+
+    (u.email&&u.role!=='lojista'?'<br>'+esc(u.email):'');
+  $('profileModal').classList.add('on');
+};
+$('profileClose').onclick=$('profileModalClose').onclick=function(){$('profileModal').classList.remove('on')};
+
+/* engrenagem do painel da loja: adicionar peça e segurança ficam aqui dentro */
+$('adminSettings').onclick=function(){$('settingsModal').classList.add('on')};
+$('settingsClose').onclick=function(){$('settingsModal').classList.remove('on')};
+$('settingsAddPart').onclick=function(){
+  $('settingsModal').classList.remove('on');
+  $('addPartModal').classList.add('on');
+};
+$('settingsSecurity').onclick=function(){
+  $('settingsModal').classList.remove('on');
+  $('ownerPassModal').classList.add('on');
+};
+$('addPartClose').onclick=function(){$('addPartModal').classList.remove('on')};
+$('ownerPassClose').onclick=function(){$('ownerPassModal').classList.remove('on')};
 $('passForm').addEventListener('submit',function(e){
   e.preventDefault();
   var btn=this.querySelector('button[type=submit]');
@@ -2953,6 +3121,8 @@ $('addPartForm').addEventListener('submit',function(e){
     return loadParts();
   }).then(function(){
     renderAdminParts();
+    $('addPartModal').classList.remove('on');
+    $('adminPartsSec').scrollIntoView({behavior:'smooth',block:'start'});
     toast(nome+' cadastrada — já aparece no cardápio dos técnicos aprovados.');
   }).catch(function(e2){
     busy(btn,false);
