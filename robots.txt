@@ -1,0 +1,3 @@
+# Gênesis Cell: área fechada, só para técnicos cadastrados — não indexar.
+User-agent: *
+Disallow: /
