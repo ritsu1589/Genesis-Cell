@@ -546,9 +546,53 @@ body.admin-screen .admin{display:block}
 .info-list li{margin-bottom:7px}
 .foto-preview{width:88px;height:88px;object-fit:contain;background:#f2f6fb;border:1px solid var(--line);border-radius:12px;padding:5px;margin-top:8px}
 input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11px;padding:12px;font-size:14px;background:#fff}
-.admin-alert{display:none;background:var(--amber-bg);border:1px solid #ecd9a8;color:#6b4a05;font-weight:800;
-  font-size:13.5px;line-height:1.5;border-radius:13px;padding:12px 14px;margin-bottom:14px}
-.admin-alert.on{display:block}
+.admin-alert{display:none}
+/* sino do painel + banner piscando de pedido/cadastro novo */
+.bell-btn{position:relative;width:48px;height:48px;min-height:48px;border-radius:50%;background:#fff7e0;
+  border:1.5px solid #ecd9a8;color:#9a6206;display:inline-flex;align-items:center;
+  justify-content:center;flex:none;transition:.15s}
+.bell-btn:hover{border-color:#d99a26}
+.bell-btn .bell-badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;
+  font-size:12px;font-weight:800;min-width:24px;height:24px;border-radius:99px;display:flex;
+  align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.bell-btn.ringing{background:var(--red);border-color:var(--red);color:#fff}
+.bell-btn.ringing svg{animation:bellSwing .5s ease-in-out infinite;transform-origin:50% 0}
+.bell-hint{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+  font-size:13px;font-weight:700;color:#7a5205;background:var(--amber-bg);
+  border:1px dashed #d9b45c;border-radius:12px;padding:10px 14px;margin-top:12px;line-height:1.45}
+.new-alert{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;
+  transform:translateX(-50%);width:min(1060px,calc(100vw - 20px));z-index:65;display:none;
+  align-items:center;gap:16px;background:#b42318;color:#fff;border:3px solid #fff;
+  border-radius:20px;padding:16px 18px;box-shadow:0 24px 50px -12px rgba(180,35,24,.65)}
+.new-alert.on{display:flex;animation:alertFlash .55s ease-in-out infinite alternate}
+@keyframes alertFlash{
+  from{background:#b42318;transform:translateX(-50%) scale(1);
+    box-shadow:0 24px 50px -12px rgba(180,35,24,.65)}
+  to{background:#e8590c;transform:translateX(-50%) scale(1.015);
+    box-shadow:0 24px 60px -8px rgba(232,89,12,.85)}}
+.new-alert .alert-bell{position:relative;flex:none;width:64px;height:64px;border-radius:50%;
+  background:#fff;color:#b42318;display:flex;align-items:center;justify-content:center}
+.new-alert .alert-bell svg{animation:bellSwing .5s ease-in-out infinite;transform-origin:50% 0}
+@keyframes bellSwing{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+.new-alert .alert-badge{position:absolute;top:-7px;right:-7px;background:#0b1220;color:#fff;
+  font-size:13px;font-weight:800;min-width:27px;height:27px;border-radius:99px;display:flex;
+  align-items:center;justify-content:center;padding:0 7px;border:2px solid #fff}
+.new-alert .alert-txt{flex:1;min-width:0}
+.new-alert .alert-title{font-size:30px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+.new-alert .alert-detail{font-size:15.5px;font-weight:700;line-height:1.5;margin-top:4px}
+.new-alert .alert-ack{flex:none;background:#fff;color:#b42318;font-size:17px;font-weight:800;
+  padding:16px 24px;border-radius:14px;min-height:56px;box-shadow:0 8px 20px -8px rgba(0,0,0,.45)}
+.new-alert .alert-ack:active{transform:scale(.97)}
+@media(max-width:560px){
+  .new-alert{flex-wrap:wrap;gap:12px;padding:14px}
+  .new-alert .alert-bell{width:52px;height:52px}
+  .new-alert .alert-title{font-size:23px}
+  .new-alert .alert-detail{font-size:14px}
+  .new-alert .alert-ack{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .new-alert.on,.new-alert .alert-bell svg,.bell-btn.ringing svg{animation:none}
+}
 .forgot-row{text-align:right;margin-top:2px}
 .gate-h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
 .gate-lead{color:var(--mut);font-size:14px;line-height:1.6;margin:7px 0 16px}
@@ -812,6 +856,10 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
       <p>Quem pode ver os preços de atacado, os pedidos que chegam — e as peças da loja.</p>
     </div>
     <div class="admin-actions">
+      <button class="bell-btn" id="adminBell" type="button" aria-label="Sino de pedido novo — tocar pra testar o som" title="Sino de pedido novo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6 6 0 0 1 12 0c0 5 1.8 6.8 1.8 6.8H4.2S6 13.5 6 8.5"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/></svg>
+        <span class="bell-badge" id="bellBadge" hidden>0</span>
+      </button>
       <button class="pill-btn primary" id="adminViewParts" type="button">Ver peças</button>
       <button class="pill-btn" id="adminViewCatalog" type="button">Ver cardápio</button>
       <button class="gear-btn" id="adminSettings" type="button" aria-label="Configurações da loja" title="Configurações da loja"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -827,13 +875,13 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <button class="mens-strip-btn" id="mensStripBtn" type="button" hidden>Pagar primeira mensalidade</button>
   </div>
 
+  <p class="bell-hint" id="bellHint" hidden>🔔 Toque em qualquer lugar da tela pra ativar o sino — é ele que apita quando chega pedido ou cadastro novo.</p>
+
   <div class="stats">
     <div class="stat"><b id="statTechs">0</b><span>Técnicos cadastrados</span></div>
     <div class="stat warn"><b id="statPending">0</b><span>Aguardando aprovação</span></div>
     <div class="stat"><b id="statOrders">0</b><span>Pedidos recentes</span></div>
   </div>
-  <p class="admin-alert" id="adminAlert" role="status"></p>
-
   <!-- venda no balcão / boca a boca: baixa rápida, só a loja vê e usa -->
   <button class="btn-baixa" id="adminBaixa" type="button">
     <span class="baixa-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/><path d="M16.5 5.5 21 8"/></svg></span>
@@ -874,6 +922,20 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
 
   <p class="foot">Av. Brasil, 95 · <a href="tel:+5594981297103">(94) 98129-7103</a></p>
 </section>
+
+<!-- aviso chamativo de pedido/cadastro novo: sino apitando, banner piscando
+     e título da aba piscando até o lojista tocar em "Vi, parar" -->
+<div class="new-alert" id="newAlert" role="alert" aria-live="assertive">
+  <span class="alert-bell" aria-hidden="true">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 0 1 12 0c0 5 1.8 6.8 1.8 6.8H4.2S6 13.5 6 8.5"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/></svg>
+    <span class="alert-badge" id="alertBadge">1</span>
+  </span>
+  <div class="alert-txt">
+    <p class="alert-title" id="alertTitle">🔔 NOVO PEDIDO!</p>
+    <p class="alert-detail" id="alertDetail"></p>
+  </div>
+  <button class="alert-ack" id="alertAck" type="button">Vi, parar ✓</button>
+</div>
 
 <!-- bloqueio total: mensalidade vencida + 3 dias de tolerância acabados.
      O painel fecha (pedidos, peças e técnicos somem) e só fica esta tela
@@ -3046,6 +3108,7 @@ function showPanel(name){
   $('tabCadastro').classList.toggle('on',name==='Cadastro');
 }
 function showGate(panel){
+  stopNewOrderAlarm(true);
   document.body.classList.add('locked');
   document.body.classList.remove('admin-screen','mens-blocked','mens-checking');
   $('gateLoading').hidden=true;
@@ -3092,14 +3155,18 @@ function enterAdmin(){
   document.body.classList.add('mens-checking');
   window.scrollTo(0,0);
   renderAdminLoading();
+  updateBellHint();
   syncMensStrip();
   loadMensalidade();
-  loadAdminData().then(renderAdmin).catch(function(err){
+  /* silencioso: na primeira vez só aprende o que já existe; voltando do
+     cardápio, pedido/cadastro que chegou nesse meio-tempo apita */
+  loadAdminData(true).then(renderAdmin).catch(function(err){
     toast(traduzErro(err,'Não consegui carregar os dados da loja.'));
     renderAdmin();
   });
 }
 function logout(msg){
+  stopNewOrderAlarm(true);
   ['mensModal','settingsModal','addPartModal','ownerPassModal','profileModal','pixModal','doneModal','myOrdersModal','infoModal','passModal','baixaModal'].forEach(function(id){closeModal($(id))});
   stopMensPolling();stopMensQrRetry();mensGenerating=false;mensCharge=null;mensVigenciaAte=null;mensJaPagou=false;mensTrialAte=null;mensConferido=false;
   stopPixPolling();stopPixQrRetry();pixGenerating=false;pixCharge=null;pixSig='';pixQrOk=false;
@@ -3496,29 +3563,154 @@ function loadAdminData(silent){
     restSelect('pedidos','select=*&order=created_at.desc&limit=100'),
     loadParts()
   ]).then(function(r){
-    var novos=[];
-    if(silent&&knownTechIds){
-      (r[0]||[]).forEach(function(u){
-        if(u.status==='pendente'&&!knownTechIds[u.id])novos.push('Cadastro novo aguardando aprovação: '+u.nome);
-      });
-    }
-    if(silent&&knownOrderIds){
-      (r[1]||[]).forEach(function(o){
-        if(!knownOrderIds[o.id])novos.push('Pedido novo #'+o.id+' · '+money(o.total)+' · '+(o.pagamento||''));
-      });
-    }
+    var oldTechIds=knownTechIds,oldOrderIds=knownOrderIds;
     adminTechs=r[0]||[];adminOrders=r[1]||[];
     knownTechIds={};adminTechs.forEach(function(u){knownTechIds[u.id]=1});
     knownOrderIds={};adminOrders.forEach(function(o){knownOrderIds[o.id]=1});
-    if(novos.length){
-      var al=$('adminAlert');
-      al.textContent='🔔 '+novos.join(' · ');
-      al.classList.add('on');
-      toast(novos[0]);
+    /* pedido ou cadastro que não estava na lista conhecida = novidade:
+       dispara o sino chamativo (só nas buscas silenciosas do painel;
+       a primeira carga só aprende o que já existe, sem apitar) */
+    if(silent&&(oldTechIds||oldOrderIds)){
+      var novos=[];
+      if(oldOrderIds)adminOrders.forEach(function(o){
+        if(!oldOrderIds[o.id]&&o.status!=='cancelado'&&o.status!=='encerrado'){
+          novos.push({tipo:'pedido',
+            texto:'Pedido #'+o.id+' · '+orderTecnicoTexto(o)+' · '+money(o.total)+
+              (o.pagamento?' · '+o.pagamento:'')});
+        }
+      });
+      if(oldTechIds)adminTechs.forEach(function(u){
+        if(u.status==='pendente'&&!oldTechIds[u.id]){
+          novos.push({tipo:'cadastro',
+            texto:'Cadastro novo aguardando aprovação: '+u.nome+(u.loja?' · '+u.loja:'')});
+        }
+      });
+      if(novos.length)triggerNewAlerts(novos);
     }
     return expireOldPixOrders();
   });
 }
+
+/* ---------- sino chamativo de pedido/cadastro novo ----------
+   Banner grande piscando + sino apitando a cada ~4s + título da aba
+   piscando, até o lojista tocar em "Vi, parar". O som é gerado no
+   navegador (WebAudio, sem arquivo) e só destrava depois da primeira
+   interação do lojista na página — regra do navegador. */
+var pendingAlerts=[];
+var alarmSoundTimer=null,alarmTitleTimer=null,titleFlip=false;
+var originalTitle=document.title;
+var audioCtx=null,audioUnlocked=false;
+var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function updateBellHint(){
+  var hint=$('bellHint');
+  if(hint)hint.hidden=audioUnlocked||!(window.AudioContext||window.webkitAudioContext);
+}
+function unlockBellAudio(){
+  if(audioUnlocked)return;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){updateBellHint();return}
+  try{
+    if(!audioCtx)audioCtx=new AC();
+    var pronto=function(){
+      if(audioCtx.state!=='running'||audioUnlocked)return;
+      audioUnlocked=true;
+      document.removeEventListener('pointerdown',unlockBellAudio,true);
+      document.removeEventListener('keydown',unlockBellAudio,true);
+      updateBellHint();
+      /* destravou com aviso pendente: apita na hora */
+      if(pendingAlerts.length)dingBell();
+    };
+    if(audioCtx.state==='suspended'&&audioCtx.resume)audioCtx.resume().then(pronto).catch(function(){});
+    pronto();
+  }catch(e){/* sem áudio: o banner piscando continua avisando */}
+}
+document.addEventListener('pointerdown',unlockBellAudio,true);
+document.addEventListener('keydown',unlockBellAudio,true);
+function bellStrike(freq,when,vol){
+  var t=audioCtx.currentTime+when;
+  [[freq,vol],[freq*2.74,vol*.32]].forEach(function(part){
+    var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    osc.type='sine';osc.frequency.value=part[0];
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(part[1],t+.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    osc.start(t);osc.stop(t+1.15);
+  });
+}
+function dingBell(){
+  if(navigator.vibrate)navigator.vibrate([220,110,220]);
+  if(!audioCtx||audioCtx.state!=='running'){updateBellHint();return}
+  /* três badaladas brilhantes, bem chamativas */
+  bellStrike(1318.5,0,.42);
+  bellStrike(1568,.3,.42);
+  bellStrike(2093,.6,.5);
+}
+function alertTitleText(){
+  var temPedido=pendingAlerts.some(function(a){return a.tipo==='pedido'});
+  var temCadastro=pendingAlerts.some(function(a){return a.tipo==='cadastro'});
+  if(temPedido&&temCadastro)return '🔔 NOVO PEDIDO E CADASTRO!';
+  if(temCadastro)return '🔔 NOVO CADASTRO!';
+  return '🔔 NOVO PEDIDO!';
+}
+function renderNewAlert(){
+  var n=pendingAlerts.length;
+  $('newAlert').classList.toggle('on',n>0);
+  $('alertTitle').textContent=alertTitleText();
+  $('alertDetail').innerHTML=pendingAlerts.map(function(a){return esc(a.texto)}).join('<br>');
+  $('alertBadge').textContent=n;
+  var badge=$('bellBadge');
+  badge.hidden=n===0;badge.textContent=n;
+  $('adminBell').classList.toggle('ringing',n>0);
+  $('adminBell').setAttribute('aria-label',n>0
+    ?'Sino tocando: '+n+(n===1?' novidade':' novidades')+' — tocar pra ver o aviso'
+    :'Sino de pedido novo — tocar pra testar o som');
+}
+function triggerNewAlerts(novos){
+  pendingAlerts=pendingAlerts.concat(novos);
+  renderNewAlert();
+  dingBell();
+  if(!alarmSoundTimer){
+    alarmSoundTimer=setInterval(dingBell,4000);
+  }
+  if(!alarmTitleTimer){
+    if(reducedMotion){
+      /* sem piscar: título fixo avisando, banner continua na tela */
+      document.title=alertTitleText()+' — Gênesis Cell';
+    }else{
+      titleFlip=false;
+      document.title=alertTitleText();
+      alarmTitleTimer=setInterval(function(){
+        titleFlip=!titleFlip;
+        document.title=titleFlip?originalTitle:alertTitleText();
+      },900);
+    }
+  }else if(reducedMotion){
+    document.title=alertTitleText()+' — Gênesis Cell';
+  }
+}
+function stopNewOrderAlarm(clearKnown){
+  pendingAlerts=[];
+  if(alarmSoundTimer){clearInterval(alarmSoundTimer);alarmSoundTimer=null}
+  if(alarmTitleTimer){clearInterval(alarmTitleTimer);alarmTitleTimer=null}
+  document.title=originalTitle;
+  if(clearKnown){knownTechIds=null;knownOrderIds=null}
+  renderNewAlert();
+}
+$('alertAck').onclick=function(){stopNewOrderAlarm(false)};
+$('adminBell').onclick=function(){
+  unlockBellAudio();
+  if(pendingAlerts.length){
+    dingBell();
+    $('alertAck').focus();
+  }else{
+    dingBell();
+    toast(audioUnlocked
+      ?'Sino ativado 🔔 Pedido ou cadastro novo vai apitar aqui até tu tocar em "Vi, parar".'
+      :'Toque em qualquer lugar da tela pra ativar o sino de pedido novo.');
+  }
+};
+updateBellHint();
 function renderAdminLoading(){
   $('adminUsers').innerHTML='<p style="color:var(--mut);font-size:14px;padding:12px 0">Carregando técnicos do servidor…</p>';
   $('adminOrders').innerHTML='<p style="color:var(--mut);font-size:14px;padding:12px 0">Carregando pedidos…</p>';
@@ -3649,11 +3841,9 @@ function renderAdminOrders(){
       '</div>';
   }).join(''):'<p style="color:var(--mut);font-size:14px;padding:10px 0">Nenhum pedido ainda. Os pedidos dos técnicos aprovados aparecem aqui.</p>';
 }
-/* painel aberto: contagem anda, vencidos encerram e pedido/cadastro novo avisa */
-var adminTick=0;
+/* painel aberto: contagem anda e vencidos encerram */
 setInterval(function(){
   if(!document.body.classList.contains('admin-screen'))return;
-  adminTick++;
   var temVencido=adminOrders.some(function(o){
     var age=orderAgeMs(o);
     return (o.status==='aguardando_pagamento'||o.status==='reservado')&&age!=null&&age>PIX_EXPIRY_MS;
@@ -3662,12 +3852,28 @@ setInterval(function(){
   if(adminOrders.some(function(o){return o.status==='aguardando_pagamento'||o.status==='reservado'})){
     renderAdminOrders();
   }
-  /* a cada ~60s busca cadastro/pedido novo (sem atrapalhar edição de peça) */
-  var editing=document.activeElement&&$('adminPartsSec').contains(document.activeElement);
-  if(adminTick%2===0&&!editing&&adminCancelConfirmId==null){
-    loadAdminData(true).then(renderAdmin).catch(function(err){if(err&&err.network)toast('Sem conexão agora — o painel tenta atualizar de novo em instantes.')});
-  }
 },30000);
+/* painel aberto: a cada ~15s confere pedido/cadastro novo e dispara o sino
+   (comparando os ids conhecidos; sem atrapalhar edição de peça nem a
+   confirmação de cancelamento, e sem empilhar buscas) */
+var adminPollBusy=false,adminPollToastAt=0;
+function pollAdminNow(){
+  if(!document.body.classList.contains('admin-screen')||adminPollBusy)return;
+  var editing=document.activeElement&&$('adminPartsSec').contains(document.activeElement);
+  if(editing||adminCancelConfirmId!=null)return;
+  adminPollBusy=true;
+  loadAdminData(true).then(renderAdmin).catch(function(err){
+    if(err&&err.network&&Date.now()-adminPollToastAt>60000){
+      adminPollToastAt=Date.now();
+      toast('Sem conexão agora — o painel tenta atualizar de novo em instantes.');
+    }
+  }).then(function(){adminPollBusy=false});
+}
+setInterval(pollAdminNow,15000);
+/* voltou pra aba: confere na hora, sem esperar o próximo ciclo */
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)pollAdminNow();
+});
 /* técnico aguardando aprovação: confere sozinho a cada 30s */
 setInterval(function(){
   if($('panelPendente').hidden||!sbSession||!sbSession.user)return;
