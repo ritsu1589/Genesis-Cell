@@ -459,7 +459,14 @@ body.admin-screen .admin{display:block}
 @media(max-width:560px){.add-grid{grid-template-columns:1fr}}
 .pending-actions{display:flex;flex-direction:column;gap:9px;margin-top:16px}
 .btn-wa{background:#25d366;color:#07351a;font-size:15.5px;font-weight:800;padding:15px;border-radius:14px;min-height:52px;width:100%}
+.qr{position:relative}
 .qr img{width:100%;height:100%;object-fit:contain}
+.qr-loading{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;
+  align-items:center;justify-content:center;text-align:center;padding:16px;
+  font-size:14px;font-weight:800;color:var(--mut);line-height:1.45}
+.qr-loading i{width:11px;height:11px;border-radius:50%;background:#d99a26;flex:none;
+  animation:pixpulse 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.qr-loading i{animation:none}}
 .pix-wait{display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:800;
   color:var(--amber);background:var(--amber-bg);border-radius:999px;padding:9px 16px;margin:14px auto 4px;width:fit-content;max-width:100%}
 .pix-wait i{width:9px;height:9px;border-radius:50%;background:#d99a26;flex:none;animation:pixpulse 1.2s ease-in-out infinite}
@@ -1083,7 +1090,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
       <h2>Autoriza o Pix no teu banco</h2>
       <button class="x" id="pixClose" type="button" aria-label="Fechar Pix">×</button></div>
     <p class="lead">Escaneia o QR ou usa o copia e cola no app do teu banco e autoriza o pagamento. É <b>um pagamento único, feito por ti</b> — nada sai da tua conta sozinho. Assim que confirmar, esta tela mostra <b>PAGO</b>.</p>
-    <div class="qr" id="pixQrBox"><img id="pixQrImg" alt="QR Code Pix do pedido"></div>
+    <div class="qr" id="pixQrBox"><img id="pixQrImg" alt="QR Code Pix do pedido" hidden><span class="qr-loading" id="pixQrLoading"><i aria-hidden="true"></i><span id="pixQrLoadingTxt">Gerando Pix…</span></span></div>
     <p class="pix-amount">Pedido <span id="pixOrderRef"></span> · peças<b id="pixTotal">R$ 0,00</b></p>
     <p class="lead center" id="pixFeeNote" hidden style="margin-top:6px">A taxa do motoboy (R$ 5,00) tu paga na entrega.</p>
     <div class="copybox">
@@ -1092,6 +1099,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     </div>
     <p class="pix-wait"><i></i><span id="pixWaitMsg">Aguardando pagamento…</span></p>
     <button class="ghost" id="pixVerify" type="button">Já paguei — verificar agora</button>
+    <button class="ghost" id="pixRefresh" type="button">Atualizar Pix · gerar um novo QR</button>
     <button class="ghost" id="pixLater" type="button">Fechar e pagar depois</button>
   </div>
 </div>
@@ -1153,7 +1161,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
   <div class="mens-pix" id="mensPixPanel" hidden>
     <h3>Autoriza a mensalidade no Pix</h3>
     <p class="lead">Escaneia o QR ou usa o copia e cola no app do teu banco. A confirmação chega sozinha nesta tela.</p>
-    <div class="qr" id="mensQrBox"><img id="mensQrImg" alt="QR Code Pix da mensalidade do programa"></div>
+    <div class="qr" id="mensQrBox"><img id="mensQrImg" alt="QR Code Pix da mensalidade do programa" hidden><span class="qr-loading" id="mensQrLoading"><i aria-hidden="true"></i><span id="mensQrLoadingTxt">Gerando Pix…</span></span></div>
     <p class="pix-amount">Mensalidade do programa<b id="mensTotal">R$ 69,90</b></p>
     <p class="mens-ref" id="mensRef"></p>
     <div class="copybox">
@@ -1163,7 +1171,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <p class="pix-wait"><i></i><span id="mensWaitMsg">Aguardando pagamento…</span></p>
     <div class="mens-actions">
       <button class="ghost" id="mensVerify" type="button">Já paguei — verificar agora</button>
-      <button class="ghost" id="mensNew" type="button">Gerar um novo Pix</button>
+      <button class="ghost" id="mensNew" type="button">Atualizar Pix · gerar um novo</button>
       <button class="ghost" id="mensClose" type="button">Fechar e pagar depois</button>
     </div>
   </div>
@@ -1969,6 +1977,20 @@ function cartSignature(){
 function pixApi(body){
   return apiFetch('/functions/v1/checkout-pix',{method:'POST',body:body});
 }
+/* QR de primeira: se a imagem/código não vier (ou a imagem falhar), a tela
+   mostra "Gerando Pix…" e tenta de novo sozinha a cada 3s, até 4 tentativas
+   — re-buscando/re-renderizando a MESMA cobrança. Cobrança nova automática
+   só quando não há código válido nenhum (e uma vez só); o botão Atualizar
+   Pix continua pra quem quiser forçar na mão. */
+var PIX_RETRY_MS=3000, PIX_RETRY_MAX=4;
+function pixQrSrc(b64){
+  b64=String(b64||'').replace(/\s+/g,'');
+  if(!b64)return '';
+  return b64.indexOf('data:')===0?b64:'data:image/png;base64,'+b64;
+}
+function pixErroTransitorio(err){
+  return !!(err&&(err.network||(err.status&&err.status>=500)));
+}
 
 /* ---------- mensalidade do programa (painel do lojista) ----------
    POST na mesma função checkout-pix, com a Authorization da sessão do lojista
@@ -1977,6 +1999,18 @@ function pixApi(body){
 var MENS_VALOR = 69.90;
 var MENS_TOLERANCIA_DIAS = 3; /* venceu: 3 dias de tolerância, depois bloqueia total */
 var mensJaPagou = false; /* só bloqueia quem já pagou alguma vez (vigência no servidor) */
+var mensQrTimer=null, mensGenTimer=null; /* retries automáticos do QR/geração */
+var mensQrTentativas=0, mensAutoGerou=false, mensQrOk=false;
+function stopMensQrRetry(){
+  if(mensQrTimer){clearTimeout(mensQrTimer);mensQrTimer=null}
+  if(mensGenTimer){clearTimeout(mensGenTimer);mensGenTimer=null}
+}
+function fmtDiaMes(iso){
+  if(!iso)return '';
+  var d=new Date(iso);
+  if(isNaN(d))return '';
+  return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);
+}
 function mensErroTexto(err){
   if(err&&err.network)return 'Sem conexão com o servidor. Confere tua internet e tenta de novo.';
   if(err&&(err.status===401||err.status===403))
@@ -2018,17 +2052,81 @@ function mensButtonIdle(){
     :'Pagar mensalidade · '+money(MENS_VALOR);
   syncMensStrip();
 }
+/* mostra o QR da mensalidade; sem imagem/código, placeholder "Gerando
+   Pix…" e retry automático (re-busca da mesma cobrança) a cada 3s */
+function mensQrPlaceholder(txt){
+  $('mensQrBox').hidden=false;
+  $('mensQrImg').hidden=true;
+  $('mensQrLoading').hidden=false;
+  $('mensQrLoadingTxt').textContent=txt||'Gerando Pix…';
+}
+function mensRenderQr(){
+  if(!mensCharge)return;
+  $('mensCode').value=mensCharge.qr_code||'';
+  var src=pixQrSrc(mensCharge.qr_code_base64);
+  if(!src){mensQrOk=false;mensQrPlaceholder('Gerando Pix…');return}
+  var img=$('mensQrImg');
+  mensQrPlaceholder('Gerando Pix…');
+  img.onload=function(){
+    if(!mensCharge||pixQrSrc(mensCharge.qr_code_base64)!==src)return;
+    mensQrOk=true;mensQrTentativas=0;stopMensQrRetry();
+    $('mensQrLoading').hidden=true;img.hidden=false;
+    $('mensWaitMsg').textContent='Aguardando pagamento…';
+    if(mensCharge.referencia)scheduleMensPoll();
+  };
+  img.onerror=function(){
+    if(!mensCharge||pixQrSrc(mensCharge.qr_code_base64)!==src)return;
+    mensQrOk=false;mensQrRetry();
+  };
+  if(img.dataset.src===src&&img.complete&&img.naturalWidth>0){img.onload();return}
+  img.dataset.src=src;
+  img.removeAttribute('src');
+  img.src=src;
+}
+function mensQrRetry(){
+  if(!mensCharge||mensCharge.status==='pago')return;
+  if(mensQrTentativas>=PIX_RETRY_MAX){mensQrEsgotou();return}
+  mensQrPlaceholder('Gerando Pix…');
+  $('mensWaitMsg').textContent='Gerando Pix… tentativa '+(mensQrTentativas+1)+' de '+PIX_RETRY_MAX;
+  stopMensQrRetry();
+  var ref=mensCharge.referencia;
+  mensQrTimer=setTimeout(function(){
+    mensQrTimer=null;
+    if(!mensCharge||mensCharge.referencia!==ref||mensCharge.status==='pago')return;
+    if($('mensModal').classList.contains('on')===false&&
+       document.body.classList.contains('mens-blocked')===false)return;
+    mensQrTentativas++;
+    /* tem imagem mas ela falhou: re-renderiza a mesma; falta código:
+       re-busca a mesma cobrança no servidor (sem gerar outra) */
+    if(pixQrSrc(mensCharge.qr_code_base64))mensRenderQr();
+    else if(mensCharge.referencia)checkMensStatus(true);
+    else mensQrRetry();
+  },PIX_RETRY_MS);
+}
+function mensQrEsgotou(){
+  stopMensQrRetry();
+  if(mensCharge&&mensCharge.qr_code){
+    /* código válido existe: não gera cobrança nova, copia e cola resolve */
+    mensQrPlaceholder('Usa o copia e cola abaixo — é o mesmo Pix.');
+    $('mensWaitMsg').textContent='O QR não carregou — usa o copia e cola abaixo, ou toca em Atualizar Pix.';
+    if(mensCharge.referencia)scheduleMensPoll();
+    return;
+  }
+  if(!mensAutoGerou){
+    /* nenhum código válido: gera uma vez sozinho, igual apertar Atualizar */
+    mensAutoGerou=true;mensQrTentativas=0;
+    mensQrPlaceholder('Gerando Pix…');
+    $('mensWaitMsg').textContent='Gerando Pix…';
+    gerarMensalidade(true);
+    return;
+  }
+  mensQrPlaceholder('Pix não gerado.');
+  $('mensWaitMsg').textContent='Não consegui gerar o QR agora — toca em Atualizar Pix pra tentar de novo.';
+}
 function openMensPix(){
   if(!mensCharge)return;
-  var b64=String(mensCharge.qr_code_base64||'');
-  if(b64){
-    $('mensQrBox').hidden=false;
-    $('mensQrImg').src=b64.indexOf('data:')===0?b64:'data:image/png;base64,'+b64;
-  }else $('mensQrBox').hidden=true;
-  $('mensCode').value=mensCharge.qr_code||'';
   $('mensTotal').textContent=money(mensCharge.total);
   $('mensRef').textContent=mensCharge.referencia?('Referência: '+mensCharge.referencia):'';
-  $('mensWaitMsg').textContent='Aguardando pagamento…';
   $('mensSuccess').hidden=true;
   $('mensPixPanel').hidden=false;
   var btn=$('btnMensalidade');
@@ -2036,8 +2134,16 @@ function openMensPix(){
   mensSetStatus('<b>Aguardando o Pix de '+money(mensCharge.total)+'.</b> '+
     'Autoriza no app do banco — assim que confirmar, os 29 dias são liberados aqui na tela.');
   $('mensPixPanel').scrollIntoView({behavior:'smooth',block:'center'});
-  if(mensCharge.referencia)scheduleMensPoll();
-  else $('mensWaitMsg').textContent='QR gerado. Se já pagou e não confirmar aqui, avisa o suporte do programa.';
+  mensQrTentativas=pixQrSrc(mensCharge.qr_code_base64)?1:0;
+  mensRenderQr();
+  if(mensQrOk)return;
+  if(pixQrSrc(mensCharge.qr_code_base64))return; /* onload/onerror decidem */
+  /* cobrança restaurada sem QR (só a referência) ou só copia e cola:
+     re-busca já (tentativa 1) e segue tentando sozinho a cada 3s */
+  mensQrTentativas=1;
+  $('mensWaitMsg').textContent='Gerando Pix… tentativa 1 de '+PIX_RETRY_MAX;
+  if(mensCharge.referencia)checkMensStatus(true);
+  else mensQrRetry();
 }
 var mensVigenciaAte=null;
 function mensDiasRestantes(){
@@ -2062,22 +2168,23 @@ function mensDiasTolerancia(){
   return Math.max(1,Math.min(MENS_TOLERANCIA_DIAS,Math.ceil((fim-Date.now())/86400000)));
 }
 function mensPaid(vigenciaAte,scroll){
-  stopMensPolling();
+  stopMensPolling();stopMensQrRetry();mensQrTentativas=0;
   if(mensCharge)mensCharge.status='pago';
   mensJaPagou=true;
   if(vigenciaAte)mensVigenciaAte=vigenciaAte;
   $('mensPixPanel').hidden=true;
   mensHideError();
   var dias=mensDiasRestantes();
-  var ateTxt=mensVigenciaAte?(' Vigência até <b>'+esc(fmtData(mensVigenciaAte))+'</b>'+
-    (dias!=null&&dias>0?' ('+dias+(dias===1?' dia restante':' dias restantes')+')':'')+'.'):'';
+  var ateTxt=(dias!=null&&dias>0)
+    ?(' <b>'+dias+(dias===1?' dia restante':' dias restantes')+'</b>'+
+      (mensVigenciaAte?' (até '+esc(fmtDiaMes(mensVigenciaAte))+')':'')+'.'):'';
   $('mensSuccessText').innerHTML='Pagamento confirmado'+
     (mensCharge&&mensCharge.referencia?' (referência '+esc(mensCharge.referencia)+')':'')+'.'+ateTxt;
   $('mensSuccess').hidden=false;
-  mensSetStatus('<b>Mensalidade ativa.</b>'+ateTxt,true);
+  mensSetStatus('<b>Site ativo.</b>'+ateTxt,true);
   var btn=$('btnMensalidade');
   if(dias!=null&&dias>3){
-    btn.disabled=true;btn.textContent='Mensalidade ativa até '+fmtData(mensVigenciaAte).split(' às')[0];
+    btn.disabled=true;btn.textContent='Site ativo · '+dias+' dias restantes';
   }else{
     btn.disabled=false;btn.textContent='Renovar mensalidade · '+money(MENS_VALOR);
   }
@@ -2124,12 +2231,12 @@ function loadMensalidade(){
         $('mensSuccess').hidden=true;
         var estado=mensEstado(),restam=mensDiasTolerancia();
         if(estado==='tolerancia'){
-          mensSetStatus('<b>Mensalidade vencida em '+esc(fmtData(vig))+'.</b> '+
+          mensSetStatus('<b>Mensalidade vencida.</b> '+
             'Você está nos 3 dias de tolerância: <b>pague antes que o site bloqueie</b> — '+
             (restam===1?'falta 1 dia':'faltam '+restam+' dias')+
             '. Passou disso, o painel fecha e só fica a tela de pagamento.');
         }else{
-          mensSetStatus('<b>Site bloqueado.</b> A mensalidade venceu em '+esc(fmtData(vig))+
+          mensSetStatus('<b>Site bloqueado.</b> A mensalidade venceu'+
             ' e os 3 dias de tolerância acabaram. <b>Pague pra desbloquear</b> — '+
             'pedidos, peças e técnicos voltam assim que o Pix confirmar.');
         }
@@ -2149,19 +2256,21 @@ function loadMensalidade(){
   });
 }
 function mensFailed(msg){
-  stopMensPolling();
+  stopMensPolling();stopMensQrRetry();
   if(mensCharge)mensCharge.status='erro_pagamento';
   $('mensPixPanel').hidden=true;
   mensSetStatus('<b>O pagamento não foi confirmado.</b> Gera um novo Pix pra tentar de novo — nenhum dia foi liberado ainda.');
   mensShowError(msg);
   mensButtonIdle();
 }
-function checkMensStatus(){
+function checkMensStatus(qrRetry){
   if(!mensCharge||mensCharge.status==='pago'||mensChecking||!mensCharge.referencia)return;
   if($('mensPixPanel').hidden)return;
   mensChecking=true;
-  pixApi({action:'mensalidade_status',referencia:mensCharge.referencia}).then(function(data){
+  var ref=mensCharge.referencia;
+  pixApi({action:'mensalidade_status',referencia:ref}).then(function(data){
     mensChecking=false;
+    if(!mensCharge||mensCharge.referencia!==ref)return;
     if(data&&data.status==='pago'){mensPaid(data.vigencia_ate);toast('Mensalidade paga — 29 dias liberados');return}
     if(data&&(data.status==='erro_pagamento'||data.status==='cancelado'||data.status==='cancelled'||
         data.status==='rejected'||data.status==='expirado'||data.status==='expired')){
@@ -2169,15 +2278,27 @@ function checkMensStatus(){
         'Se tu já pagou, guarda o comprovante e chama o suporte do programa. Senão, gera um novo Pix.');
       return;
     }
+    /* re-busca trouxe o QR da mesma cobrança: renderiza sem gerar outra */
+    if(data&&(data.qr_code||data.qr_code_base64)&&
+       (!mensCharge.qr_code||!mensCharge.qr_code_base64)){
+      mensCharge.qr_code=data.qr_code||mensCharge.qr_code||'';
+      mensCharge.qr_code_base64=data.qr_code_base64||mensCharge.qr_code_base64||'';
+      mensRenderQr();
+      return;
+    }
+    if(!mensQrOk&&!pixQrSrc(mensCharge.qr_code_base64)){mensQrRetry();return}
     $('mensWaitMsg').textContent='Aguardando pagamento…';
     scheduleMensPoll();
   }).catch(function(){
     mensChecking=false;
+    if(!mensCharge||mensCharge.referencia!==ref)return;
+    if(!mensQrOk&&!pixQrSrc(mensCharge.qr_code_base64)){mensQrRetry();return}
     $('mensWaitMsg').textContent='Sem conexão agora — tentando de novo…';
     scheduleMensPoll();
   });
 }
-function gerarMensalidade(force){
+function gerarMensalidade(force,tentativa){
+  tentativa=tentativa||1;
   if(mensGenerating)return;
   if(mensCharge&&mensCharge.status==='pago'&&mensDiasRestantes()!=null&&mensDiasRestantes()>3){
     mensPaid(mensVigenciaAte);return}
@@ -2188,15 +2309,28 @@ function gerarMensalidade(force){
   }
   mensHideError();
   mensGenerating=true;
-  stopMensPolling();
+  stopMensPolling();stopMensQrRetry();
   var btn=$('btnMensalidade');
   btn.disabled=true;btn.textContent='Gerando Pix da mensalidade…';
+  /* painel já abre em "Gerando Pix…": o QR aparece aqui de primeira,
+     sem precisar apertar Atualizar */
+  $('mensSuccess').hidden=true;
+  $('mensPixPanel').hidden=false;
+  $('mensTotal').textContent=money(MENS_VALOR);
+  $('mensRef').textContent='';
+  $('mensCode').value='';
+  mensQrOk=false;
+  mensQrPlaceholder('Gerando Pix…');
+  $('mensWaitMsg').textContent='Gerando Pix…'+
+    (tentativa>1?' tentativa '+tentativa+' de '+PIX_RETRY_MAX:'');
+  mensSetStatus('<b>Gerando o Pix da mensalidade…</b> Um instante — o QR aparece aqui sozinho.');
+  $('mensPixPanel').scrollIntoView({behavior:'smooth',block:'center'});
   syncMensStrip();
   pixApi({action:'mensalidade'}).then(function(data){
     mensGenerating=false;
     if(data&&data.status==='pago'&&data.vigencia_ate){mensPaid(data.vigencia_ate);return}
     if(!data||data.error)throw apiError(502,{error:(data&&data.error)||''});
-    if(!data.qr_code&&!data.qr_code_base64)
+    if(!data.referencia&&!data.qr_code&&!data.qr_code_base64)
       throw apiError(502,{error:'O servidor não devolveu o QR do Pix da mensalidade. Tenta de novo.'});
     mensCharge={
       referencia:data.referencia||'',
@@ -2207,21 +2341,40 @@ function gerarMensalidade(force){
     };
     openMensPix();
   }).catch(function(err){
+    if(pixErroTransitorio(err)&&tentativa<PIX_RETRY_MAX&&
+       $('mensModal').classList.contains('on')){
+      /* tenta de novo sozinho em 3s, ainda mostrando "Gerando Pix…" */
+      mensQrPlaceholder('Gerando Pix…');
+      $('mensWaitMsg').textContent='Gerando Pix… tentativa '+(tentativa+1)+' de '+PIX_RETRY_MAX;
+      mensGenTimer=setTimeout(function(){
+        mensGenTimer=null;mensGenerating=false;
+        if(!$('mensModal').classList.contains('on')){
+          $('mensPixPanel').hidden=true;mensButtonIdle();return;
+        }
+        gerarMensalidade(true,tentativa+1);
+      },PIX_RETRY_MS);
+      return;
+    }
     mensGenerating=false;
     $('mensPixPanel').hidden=true;
     mensShowError(mensErroTexto(err));
     mensButtonIdle();
   });
 }
-$('btnMensalidade').onclick=function(){gerarMensalidade(false)};
-$('mensNew').onclick=function(){gerarMensalidade(true)};
+$('btnMensalidade').onclick=function(){mensAutoGerou=false;gerarMensalidade(false)};
+$('mensNew').onclick=function(){
+  stopMensQrRetry();mensGenerating=false;
+  mensAutoGerou=false;mensQrTentativas=0;
+  gerarMensalidade(true);
+};
 $('mensVerify').onclick=function(){
+  if(mensGenerating){$('mensWaitMsg').textContent='Gerando Pix…';return}
   stopMensPolling();
   $('mensWaitMsg').textContent='Conferindo o pagamento…';
   checkMensStatus();
 };
 $('mensClose').onclick=function(){
-  stopMensPolling();
+  stopMensPolling();stopMensQrRetry();mensGenerating=false;
   $('mensPixPanel').hidden=true;
   closeModal($('mensModal'));
   var estado=mensEstado();
@@ -2246,11 +2399,12 @@ $('mensCopy').onclick=function(){
     'Não consegui copiar — o código já está selecionado, segura nele pra copiar.');
 };
 
-/* faixa da mensalidade no topo do painel. Ativa ou pra ativar: discreta,
-   estado curto + botãozinho de pagar (detalhes e Pix moram no modal).
-   Vencida dentro dos 3 dias de tolerância: faixa VERMELHA bem na frente,
-   pedindo pra pagar antes de bloquear. Passou da tolerância: bloqueio
-   total — o painel fecha e só sobra a tela de pagamento. */
+/* faixa da mensalidade no topo do painel, discreta: ativa com mais de
+   3 dias é só "Site ativo · X dias restantes (até DD/MM)", SEM botão.
+   Com 3 dias ou menos aparece o botão de renovar + aviso. Nunca pagou:
+   convite pra ativar. Vencida dentro dos 3 dias de tolerância: faixa
+   VERMELHA bem na frente, pedindo pra pagar antes de bloquear. Passou
+   da tolerância: bloqueio total — só sobra a tela de pagamento. */
 function syncMensStrip(){
   var t=$('mensStripText'),b=$('mensStripBtn'),dot=$('mensStripDot'),
       title=$('mensStripTitle'),strip=$('mensStrip');
@@ -2269,7 +2423,7 @@ function syncMensStrip(){
   if(closeBtn)closeBtn.textContent=estado==='bloqueada'?'Voltar':'Fechar e pagar depois';
   if(estado==='bloqueada'){
     var bt=$('mensBlockedText'),bp=$('mensBlockedPay');
-    if(bt)bt.innerHTML='A mensalidade venceu em <b>'+esc(fmtData(mensVigenciaAte))+'</b> e os '+
+    if(bt)bt.innerHTML='A mensalidade venceu e os '+
       '<b>3 dias de tolerância</b> acabaram. <b>Pague pra desbloquear</b> — pedidos, peças e '+
       'técnicos voltam assim que o Pix confirmar.';
     if(bp)bp.textContent=aguardando
@@ -2278,9 +2432,15 @@ function syncMensStrip(){
   }
   if(title)title.textContent=
     estado==='tolerancia'?'Pague antes que o site bloqueie':
-    estado==='bloqueada'?'Site bloqueado':'Mensalidade do programa';
+    estado==='bloqueada'?'Site bloqueado':
+    estado==='ativa'?'Site ativo':'Mensalidade do programa';
+  /* botão de pagamento só perto do vencimento (3 dias ou menos),
+     na tolerância/vencida, ou pra ativar quem nunca pagou */
+  b.hidden=false;
+  var mb=$('btnMensalidade');
+  if(mb)mb.hidden=(estado==='ativa'&&dias!=null&&dias>3);
   if(conferindo&&estado==='ativacao'){
-    t.textContent='Conferindo a mensalidade…';b.disabled=true;b.textContent='Aguarde';
+    t.textContent='Conferindo a mensalidade…';b.hidden=true;
   }else if(estado==='tolerancia'){
     var restam=mensDiasTolerancia();
     t.innerHTML='Mensalidade vencida · '+(restam===1
@@ -2289,13 +2449,16 @@ function syncMensStrip(){
   }else if(estado==='bloqueada'){
     t.innerHTML='Mensalidade vencida · <b>pague pra desbloquear</b>';
     b.disabled=!!mensGenerating;b.textContent=mensGenerating?'Gerando…':'Pagar agora';
+  }else if(estado==='ativa'&&dias!=null&&dias>3){
+    t.innerHTML=dias+' dias restantes'+
+      (mensVigenciaAte?' (até '+esc(fmtDiaMes(mensVigenciaAte))+')':'');
+    b.hidden=true;
   }else if(mensGenerating){
     t.textContent='Gerando o Pix…';b.disabled=true;b.textContent='Gerando…';
-  }else if(estado==='ativa'&&dias!=null&&dias>3){
-    t.innerHTML='<b>Ativa</b> · '+dias+' dias restantes';
-    b.disabled=true;b.textContent='Ativa';
   }else if(estado==='ativa'&&dias!=null&&dias>0){
-    t.innerHTML='<b>Vence em '+dias+(dias===1?' dia':' dias')+'</b> · renova pra não parar';
+    t.innerHTML='<b>Vence em '+dias+(dias===1?' dia':' dias')+'</b>'+
+      (mensVigenciaAte?' (até '+esc(fmtDiaMes(mensVigenciaAte))+')':'')+
+      ' · renova pra não parar';
     b.disabled=false;b.textContent='Renovar';
   }else if(aguardando){
     t.innerHTML='<b>Pix aguardando pagamento</b> · '+money(mensCharge.total);
@@ -2307,6 +2470,7 @@ function syncMensStrip(){
   }
 }
 $('mensStripBtn').onclick=function(){
+  mensAutoGerou=false;
   openModal($('mensModal'));
   gerarMensalidade(false);
 };
@@ -2314,6 +2478,7 @@ $('mensStripInfo').onclick=function(){openModal($('mensModal'))};
 $('mensModalClose').onclick=function(){closeModal($('mensModal'))};
 /* tela de bloqueio: o único caminho é pagar (ou sair da conta) */
 $('mensBlockedPay').onclick=function(){
+  mensAutoGerou=false;
   openModal($('mensModal'));
   gerarMensalidade(false);
 };
@@ -2345,6 +2510,12 @@ function encerrarVencidos(){
    Confirmou, o servidor marca pago e baixa o estoque. */
 var pixCharge=null;   /* {pedido_id,total,qr_code,qr_code_base64,status} */
 var pixPaid=false, pixTimer=null, pixChecking=false, pixGenerating=false, pixSig='';
+var pixQrTimer=null, pixGenTimer=null; /* retries automáticos do QR/geração */
+var pixQrTentativas=0, pixAutoGerou=false, pixQrOk=false, pixFechouGerando=false;
+function stopPixQrRetry(){
+  if(pixQrTimer){clearTimeout(pixQrTimer);pixQrTimer=null}
+  if(pixGenTimer){clearTimeout(pixGenTimer);pixGenTimer=null}
+}
 function pixErroTexto(err){
   if(err&&err.network)return 'Sem conexão com o servidor. Confere tua internet e tenta de novo.';
   var raw=(err&&err.data&&err.data.error)?String(err.data.error):'';
@@ -2356,23 +2527,92 @@ function schedulePixPoll(){
   stopPixPolling();
   pixTimer=setTimeout(checkPixStatus,4000);
 }
+/* mostra o QR da venda; sem imagem/código, placeholder "Gerando Pix…" e
+   retry automático (re-busca da mesma cobrança) a cada 3s */
+function pixQrPlaceholder(txt){
+  $('pixQrBox').hidden=false;
+  $('pixQrImg').hidden=true;
+  $('pixQrLoading').hidden=false;
+  $('pixQrLoadingTxt').textContent=txt||'Gerando Pix…';
+}
+function pixRenderQr(){
+  if(!pixCharge)return;
+  $('pixCode').value=pixCharge.qr_code||'';
+  var src=pixQrSrc(pixCharge.qr_code_base64);
+  if(!src){pixQrOk=false;pixQrPlaceholder('Gerando Pix…');return}
+  var img=$('pixQrImg');
+  pixQrPlaceholder('Gerando Pix…');
+  img.onload=function(){
+    if(!pixCharge||pixQrSrc(pixCharge.qr_code_base64)!==src)return;
+    pixQrOk=true;pixQrTentativas=0;stopPixQrRetry();
+    $('pixQrLoading').hidden=true;img.hidden=false;
+    $('pixWaitMsg').textContent='Aguardando pagamento…';
+    schedulePixPoll();
+  };
+  img.onerror=function(){
+    if(!pixCharge||pixQrSrc(pixCharge.qr_code_base64)!==src)return;
+    pixQrOk=false;pixQrRetry();
+  };
+  if(img.dataset.src===src&&img.complete&&img.naturalWidth>0){img.onload();return}
+  img.dataset.src=src;
+  img.removeAttribute('src');
+  img.src=src;
+}
+function pixQrRetry(){
+  if(!pixCharge||pixCharge.status==='pago')return;
+  if(pixQrTentativas>=PIX_RETRY_MAX){pixQrEsgotou();return}
+  pixQrPlaceholder('Gerando Pix…');
+  $('pixWaitMsg').textContent='Gerando Pix… tentativa '+(pixQrTentativas+1)+' de '+PIX_RETRY_MAX;
+  stopPixQrRetry();
+  var pedidoId=pixCharge.pedido_id;
+  pixQrTimer=setTimeout(function(){
+    pixQrTimer=null;
+    if(!pixCharge||pixCharge.pedido_id!==pedidoId||pixCharge.status==='pago')return;
+    if(!$('pixModal').classList.contains('on'))return;
+    pixQrTentativas++;
+    if(pixQrSrc(pixCharge.qr_code_base64))pixRenderQr();
+    else checkPixStatus(true);
+  },PIX_RETRY_MS);
+}
+function pixQrEsgotou(){
+  stopPixQrRetry();
+  if(pixCharge&&pixCharge.qr_code){
+    /* código válido existe: não gera cobrança nova, copia e cola resolve */
+    pixQrPlaceholder('Usa o copia e cola abaixo — é o mesmo Pix.');
+    $('pixWaitMsg').textContent='O QR não carregou — usa o copia e cola abaixo, ou toca em Atualizar Pix.';
+    schedulePixPoll();
+    return;
+  }
+  if(!pixAutoGerou){
+    /* nenhum código válido: gera uma vez sozinho, igual apertar Atualizar */
+    pixAutoGerou=true;pixQrTentativas=0;
+    stopPixPolling();pixCharge=null;pixSig='';pixQrOk=false;
+    pixQrPlaceholder('Gerando Pix…');
+    $('pixWaitMsg').textContent='Gerando Pix…';
+    gerarPixPedido();
+    return;
+  }
+  pixQrPlaceholder('Pix não gerado.');
+  $('pixWaitMsg').textContent='Não consegui gerar o QR agora — toca em Atualizar Pix pra tentar de novo.';
+}
 function openPixModal(){
   if(!pixCharge)return;
-  var b64=String(pixCharge.qr_code_base64||'');
-  if(b64){
-    $('pixQrBox').hidden=false;
-    $('pixQrImg').src=b64.indexOf('data:')===0?b64:'data:image/png;base64,'+b64;
-  }else $('pixQrBox').hidden=true;
-  $('pixCode').value=pixCharge.qr_code||'';
   $('pixTotal').textContent=money(pixCharge.total);
   $('pixOrderRef').textContent='#'+pixCharge.pedido_id;
   $('pixFeeNote').hidden=!(totals().fee>0);
-  $('pixWaitMsg').textContent='Aguardando pagamento…';
   openModal($('pixModal'));
-  schedulePixPoll();
+  pixQrTentativas=pixQrSrc(pixCharge.qr_code_base64)?1:0;
+  pixRenderQr();
+  if(pixQrOk)return;
+  if(pixQrSrc(pixCharge.qr_code_base64))return; /* onload/onerror decidem */
+  /* pedido sem QR ou só copia e cola: re-busca já (tentativa 1) e
+     segue tentando sozinho a cada 3s */
+  pixQrTentativas=1;
+  $('pixWaitMsg').textContent='Gerando Pix… tentativa 1 de '+PIX_RETRY_MAX;
+  checkPixStatus(true);
 }
 function pixPago(){
-  stopPixPolling();
+  stopPixPolling();stopPixQrRetry();pixQrTentativas=0;
   pixPaid=true;
   if(pixCharge)pixCharge.status='pago';
   orderRecorded=true;
@@ -2390,47 +2630,98 @@ function pixPago(){
   loadParts().then(function(){renderQuick();renderCats();renderGrid()}).catch(function(err){toast(traduzErro(err,'Não consegui atualizar o catálogo agora.'))});
 }
 function pixFalhou(msg){
-  stopPixPolling();
+  stopPixPolling();stopPixQrRetry();
   if(pixCharge)pixCharge.status='erro_pagamento';
+  if(!pixQrOk)pixQrPlaceholder('Pix não confirmado — toca em Atualizar Pix.');
   $('pixWaitMsg').textContent=msg;
   toast(msg);
 }
-function checkPixStatus(){
-  if(!pixCharge||pixCharge.status==='pago'||pixChecking)return;
+function checkPixStatus(qrRetry){
+  if(!pixCharge||!pixCharge.pedido_id||pixCharge.status==='pago'||pixChecking)return;
   pixChecking=true;
-  pixApi({action:'status',pedido_id:pixCharge.pedido_id}).then(function(data){
+  var pedidoId=pixCharge.pedido_id;
+  pixApi({action:'status',pedido_id:pedidoId}).then(function(data){
     pixChecking=false;
+    if(!pixCharge||pixCharge.pedido_id!==pedidoId)return;
     if(data&&data.status==='pago'){pixPago();return}
     if(data&&['erro_pagamento','cancelado','cancelled','rejected','expirado','expired','encerrado'].indexOf(data.status)>-1){
-      pixFalhou('Esse Pix não foi confirmado. Fecha o pedido de novo pra gerar outro QR, ou paga pessoalmente.');
+      pixFalhou('Esse Pix não foi confirmado. Toca em Atualizar Pix pra gerar outro QR, ou paga pessoalmente.');
       return;
     }
+    /* re-busca trouxe o QR da mesma cobrança: renderiza sem gerar outra */
+    if(data&&(data.qr_code||data.qr_code_base64)&&
+       (!pixCharge.qr_code||!pixCharge.qr_code_base64)){
+      pixCharge.qr_code=data.qr_code||pixCharge.qr_code||'';
+      pixCharge.qr_code_base64=data.qr_code_base64||pixCharge.qr_code_base64||'';
+      if($('pixModal').classList.contains('on'))pixRenderQr();
+      else schedulePixPoll();
+      return;
+    }
+    if(!pixQrOk&&!pixQrSrc(pixCharge.qr_code_base64)&&
+       $('pixModal').classList.contains('on')){pixQrRetry();return}
     if($('pixModal').classList.contains('on'))$('pixWaitMsg').textContent='Aguardando pagamento…';
     schedulePixPoll();
   }).catch(function(){
     pixChecking=false;
+    if(!pixCharge||pixCharge.pedido_id!==pedidoId)return;
+    if(!pixQrOk&&!pixQrSrc(pixCharge.qr_code_base64)&&
+       $('pixModal').classList.contains('on')){pixQrRetry();return}
     if($('pixModal').classList.contains('on'))$('pixWaitMsg').textContent='Sem conexão agora — tentando de novo…';
     schedulePixPoll();
   });
 }
-function gerarPixPedido(){
+function gerarPixPedido(tentativa){
+  tentativa=tentativa||1;
   if(pixGenerating)return;
   var sig=cartSignature()+'|'+state.mode;
   /* mesmo carrinho com QR ainda válido: reabre o mesmo Pix, sem duplicar pedido */
   if(pixCharge&&pixCharge.status==='aguardando_pagamento'&&sig===pixSig){openPixModal();return}
   pixGenerating=true;
+  if(tentativa===1)pixFechouGerando=false;
   var btn=$('checkoutBtn');busy(btn,true,'Gerando Pix…');
+  /* modal já abre em "Gerando Pix…": o QR aparece aqui de primeira,
+     sem precisar apertar Atualizar */
+  stopPixPolling();stopPixQrRetry();
+  pixQrOk=false;
+  $('pixCode').value='';
+  $('pixTotal').textContent=money(totals().sub);
+  $('pixOrderRef').textContent='…';
+  $('pixFeeNote').hidden=!(totals().fee>0);
+  pixQrPlaceholder('Gerando Pix…');
+  $('pixWaitMsg').textContent='Gerando Pix…'+
+    (tentativa>1?' tentativa '+tentativa+' de '+PIX_RETRY_MAX:'');
+  openModal($('pixModal'));
   pixApi({items:cartIds().map(function(id){return{id:part(id).id,qtd:state.cart[id]}})}).then(function(data){
     pixGenerating=false;busy(btn,false);renderPay();
-    if(!data||!data.pedido_id||(!data.qr_code&&!data.qr_code_base64))
+    if(!data||!data.pedido_id)
       throw apiError(502,{error:'O servidor não devolveu o QR do Pix. Tenta de novo.'});
     pixCharge={pedido_id:data.pedido_id,total:data.total,
       qr_code:data.qr_code||'',qr_code_base64:data.qr_code_base64||'',
       status:data.status||'aguardando_pagamento'};
     pixSig=sig;pixPaid=false;lastOrderId=data.pedido_id;
+    if(pixFechouGerando){
+      toast('Pix do pedido #'+data.pedido_id+' gerado — toca em Gerar Pix pra ver o QR.');
+      schedulePixPoll();
+      return;
+    }
     openPixModal();
   }).catch(function(err){
+    if(pixErroTransitorio(err)&&tentativa<PIX_RETRY_MAX&&
+       !pixFechouGerando&&$('pixModal').classList.contains('on')){
+      /* tenta de novo sozinho em 3s, ainda mostrando "Gerando Pix…" */
+      pixQrPlaceholder('Gerando Pix…');
+      $('pixWaitMsg').textContent='Gerando Pix… tentativa '+(tentativa+1)+' de '+PIX_RETRY_MAX;
+      pixGenTimer=setTimeout(function(){
+        pixGenTimer=null;pixGenerating=false;
+        if(pixFechouGerando||!$('pixModal').classList.contains('on')){
+          busy(btn,false);renderPay();return;
+        }
+        gerarPixPedido(tentativa+1);
+      },PIX_RETRY_MS);
+      return;
+    }
     pixGenerating=false;busy(btn,false);renderPay();
+    closeModal($('pixModal'));
     var msg=pixErroTexto(err);
     if(/estoque|insuficiente|esgotad/i.test(msg))
       loadParts().then(function(){renderQuick();renderCats();renderGrid();renderCart()}).catch(function(err){toast(traduzErro(err,'Não consegui atualizar o catálogo agora.'))});
@@ -2443,9 +2734,32 @@ $('pixCopy').onclick=function(){
   if(code)copyText(code,'Código Pix copiado — cola no app do teu banco',
     'Não consegui copiar — o código já está selecionado, segura nele pra copiar.');
 };
-$('pixVerify').onclick=function(){stopPixPolling();checkPixStatus()};
+$('pixVerify').onclick=function(){
+  if(pixGenerating){$('pixWaitMsg').textContent='Gerando Pix…';return}
+  stopPixPolling();checkPixStatus();
+};
+$('pixRefresh').onclick=function(){
+  if(pixGenerating)return;
+  stopPixPolling();stopPixQrRetry();
+  pixAutoGerou=false;pixQrTentativas=0;
+  pixCharge=null;pixSig='';pixQrOk=false;
+  gerarPixPedido();
+};
 function fecharPixDepois(){
+  var esperandoRetry=!!pixGenTimer;
+  stopPixQrRetry();
   closeModal($('pixModal'));
+  if(pixGenerating&&esperandoRetry){
+    /* fechou entre tentativas: cancela a geração automática */
+    pixGenerating=false;busy($('checkoutBtn'),false);renderPay();
+    toast('Geração do Pix cancelada — toca em Gerar Pix quando quiser tentar de novo.');
+    return;
+  }
+  if(pixGenerating){
+    pixFechouGerando=true;
+    toast('Gerando o Pix… toca em Gerar Pix de novo pra ver o QR quando ficar pronto.');
+    return;
+  }
   if(pixCharge&&pixCharge.status==='aguardando_pagamento'){
     toast('Pix do pedido #'+pixCharge.pedido_id+' continua aguardando — toca em Gerar Pix de novo pra ver o QR.');
     schedulePixPoll();
@@ -2471,7 +2785,7 @@ $('checkoutBtn').onclick=function(){
     return;
   }
   if(orderRecorded)return;
-  if(state.pay==='pix'){gerarPixPedido();return}
+  if(state.pay==='pix'){pixAutoGerou=false;gerarPixPedido();return}
   var sig=cartSignature()+'|'+state.mode+'|'+state.meio+'|'+state.troco;
   if(sig!==checkoutSig){checkoutSig=sig;checkoutRef=novoClientRef()}
   var btn=$('checkoutBtn');busy(btn,true,'Reservando estoque…');
@@ -2528,7 +2842,7 @@ $('doneClose').onclick=function(){
   closeModal($('doneModal'));
   var eraPix=state.pay==='pix';
   state.cart={};state.troco='';$('trocoInput').value='';orderRecorded=false;lastOrderText='';lastOrderId=null;checkoutRef=null;checkoutSig='';
-  stopPixPolling();pixCharge=null;pixPaid=false;pixSig='';
+  stopPixPolling();stopPixQrRetry();pixCharge=null;pixPaid=false;pixSig='';pixQrOk=false;
   clearSavedCart();saveCart();
   renderGrid();renderCart();
   toast(eraPix?'Pedido pago no Pix. Bora pra próxima bancada!':'Pedido reservado. Bora pra próxima bancada!');
@@ -2698,7 +3012,8 @@ function enterAdmin(){
 }
 function logout(msg){
   ['mensModal','settingsModal','addPartModal','ownerPassModal','profileModal','pixModal','doneModal','myOrdersModal','infoModal','passModal','baixaModal'].forEach(function(id){closeModal($(id))});
-  stopMensPolling();mensCharge=null;mensVigenciaAte=null;mensJaPagou=false;
+  stopMensPolling();stopMensQrRetry();mensGenerating=false;mensCharge=null;mensVigenciaAte=null;mensJaPagou=false;
+  stopPixPolling();stopPixQrRetry();pixGenerating=false;pixCharge=null;pixSig='';pixQrOk=false;
   document.body.classList.remove('mens-blocked','mens-checking');
   $('mensSuccess').hidden=true;$('mensPixPanel').hidden=true;mensHideError();
   mensSetStatus('<b>Pronta pra ativar.</b> Toca em Pagar mensalidade, escaneia o QR no app do banco e autoriza — assim que o Pix confirmar, os 29 dias são liberados.');
