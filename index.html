@@ -596,8 +596,8 @@ input[type=file].file-in{width:100%;border:1.5px dashed #c3d4e6;border-radius:11
 .mens-strip-txt{min-width:0;line-height:1.3}
 .mens-strip-txt>b{font-size:14.5px;font-weight:800;display:block}
 .mens-strip-txt>span{font-size:12.5px;color:var(--mut);font-weight:600;display:block}
-.mens-strip-btn{flex:none;background:var(--brand);color:#fff;font-weight:800;font-size:13.5px;
-  padding:10px 18px;border-radius:999px;min-height:44px;transition:.15s}
+.mens-strip-btn{flex:0 1 auto;background:var(--brand);color:#fff;font-weight:800;font-size:13.5px;
+  padding:10px 18px;border-radius:999px;min-height:44px;transition:.15s;text-align:center;line-height:1.25}
 .mens-strip-btn:hover{background:#084a8c}
 .mens-strip-btn:active{transform:scale(.97)}
 .mens-strip-btn:disabled{background:#dcebcf;color:#3d6128;cursor:default;transform:none}
@@ -820,11 +820,11 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
   </div>
 
   <div class="mens-strip" id="mensStrip">
-    <button class="mens-strip-info" id="mensStripInfo" type="button" aria-label="Ver detalhes da mensalidade do programa">
+    <button class="mens-strip-info" id="mensStripInfo" type="button" aria-label="Ver detalhes do teste grátis e da mensalidade do programa">
       <span class="mens-dot" id="mensStripDot" aria-hidden="true"></span>
-      <span class="mens-strip-txt"><b id="mensStripTitle">Mensalidade do programa</b><span id="mensStripText">Ative o programa · R$ 69,90 por 29 dias</span></span>
+      <span class="mens-strip-txt"><b id="mensStripTitle">Teste grátis</b><span id="mensStripText">Conferindo o teste grátis…</span></span>
     </button>
-    <button class="mens-strip-btn" id="mensStripBtn" type="button">Pagar</button>
+    <button class="mens-strip-btn" id="mensStripBtn" type="button" hidden>Pagar primeira mensalidade</button>
   </div>
 
   <div class="stats">
@@ -885,7 +885,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/></svg>
     </div>
     <h2>Site bloqueado</h2>
-    <p class="lead" id="mensBlockedText">A mensalidade venceu e os <b>3 dias de tolerância</b> acabaram. <b>Pague pra desbloquear</b> — pedidos, peças e técnicos voltam assim que o Pix confirmar.</p>
+    <p class="lead" id="mensBlockedText">O prazo venceu e os <b>3 dias de tolerância</b> acabaram. <b>Pague pra desbloquear</b> — pedidos, peças e técnicos voltam assim que o Pix confirmar.</p>
     <div class="mens-blocked-amount">
       <span>Mensalidade do programa</span>
       <b>R$ 69,90</b>
@@ -1153,9 +1153,9 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
   <div class="modal-card">
     <div class="modal-head"><h2>Mensalidade do programa</h2>
       <button class="x" id="mensModalClose" type="button" aria-label="Fechar mensalidade">×</button></div>
-    <p class="lead">R$ 69,90 por ciclo de 29 dias — assinatura do sistema da loja (catálogo de peças, técnicos aprovados e pedidos). Venceu, são <b>3 dias de tolerância</b> com aviso vermelho no painel; depois disso o site bloqueia e só fica esta tela de pagamento. Só o lojista vê esta área.</p>
-  <p class="mens-status" id="mensStatus"><span aria-hidden="true">●</span><span id="mensStatusText"><b>Pronta pra ativar.</b> Toca em Pagar mensalidade, escaneia o QR no app do banco e autoriza — assim que o Pix confirmar, os 29 dias são liberados.</span></p>
-  <button class="btn-mensalidade" id="btnMensalidade" type="button">Pagar mensalidade · R$ 69,90</button>
+    <p class="lead"><b>Teste grátis de 29 dias</b> pra usar o sistema da loja (catálogo de peças, técnicos aprovados e pedidos). A <b>primeira mensalidade, de R$ 69,90</b>, só vence no fim do teste — depois é R$ 69,90 por ciclo de 29 dias. Venceu o teste ou a mensalidade, são <b>3 dias de tolerância</b> com aviso vermelho no painel; depois disso o site bloqueia e só fica esta tela de pagamento. Só o lojista vê esta área.</p>
+  <p class="mens-status" id="mensStatus"><span aria-hidden="true">●</span><span id="mensStatusText"><b>Teste grátis ativo.</b> Usa o sistema sem pagar nada por enquanto — a primeira mensalidade só vence no fim dos 29 dias de teste.</span></p>
+  <button class="btn-mensalidade" id="btnMensalidade" type="button">Pagar primeira mensalidade · R$ 69,90</button>
   <p class="mens-error" id="mensError" role="alert"></p>
 
   <div class="mens-pix" id="mensPixPanel" hidden>
@@ -1998,7 +1998,10 @@ function pixErroTransitorio(err){
    a venda de peças usa a mesma função sem action de mensalidade. */
 var MENS_VALOR = 69.90;
 var MENS_TOLERANCIA_DIAS = 3; /* venceu: 3 dias de tolerância, depois bloqueia total */
-var mensJaPagou = false; /* só bloqueia quem já pagou alguma vez (vigência no servidor) */
+var TRIAL_DIAS = 29; /* nunca pagou = teste grátis de 29 dias, sem convite pra ativar */
+var mensJaPagou = false; /* já pagou alguma vez: vale a vigência, o teste não conta mais */
+var mensTrialAte = null; /* fim do teste grátis (programa_config.trial_ate, só a loja lê) */
+var mensConferido = false; /* assinaturas conferidas no servidor: só então o teste vencido bloqueia */
 var mensQrTimer=null, mensGenTimer=null; /* retries automáticos do QR/geração */
 var mensQrTentativas=0, mensAutoGerou=false, mensQrOk=false;
 function stopMensQrRetry(){
@@ -2046,9 +2049,10 @@ function mensButtonIdle(){
   btn.disabled=false;
   var estado=mensEstado();
   btn.textContent=(mensCharge&&mensCharge.status==='aguardando_pagamento')
-    ?'Continuar pagamento da mensalidade'
-    :estado==='bloqueada'?'Pagar pra desbloquear · '+money(MENS_VALOR)
-    :estado==='tolerancia'?'Pagar agora pra não bloquear · '+money(MENS_VALOR)
+    ?(mensJaPagou?'Continuar pagamento da mensalidade':'Continuar pagamento da primeira mensalidade')
+    :estado==='bloqueada'?(mensJaPagou?'Pagar pra desbloquear · ':'Pagar primeira mensalidade pra desbloquear · ')+money(MENS_VALOR)
+    :estado==='tolerancia'?(mensJaPagou?'Pagar agora pra não bloquear · ':'Pagar primeira mensalidade pra não bloquear · ')+money(MENS_VALOR)
+    :estado==='teste'?'Pagar primeira mensalidade · '+money(MENS_VALOR)
     :'Pagar mensalidade · '+money(MENS_VALOR);
   syncMensStrip();
 }
@@ -2150,21 +2154,46 @@ function mensDiasRestantes(){
   if(!mensVigenciaAte)return null;
   return Math.ceil((new Date(mensVigenciaAte).getTime()-Date.now())/86400000);
 }
-/* estado da mensalidade a partir da vigência guardada no servidor
-   (assinaturas.vigencia_ate): nunca pagou = ativação (não bloqueia);
-   dentro da vigência = ativa; venceu há até 3 dias = tolerância com
-   faixa vermelha; passou da tolerância = bloqueio total do painel. */
+function mensTrialDiasRestantes(){
+  if(!mensTrialAte)return null;
+  return Math.ceil((new Date(mensTrialAte).getTime()-Date.now())/86400000);
+}
+/* tabela/chave do teste ainda não existe no servidor (ou não respondeu):
+   o teste é tratado como começando hoje — 29 dias a partir de agora,
+   sem bloquear ninguém. Quando o trial_ate real existir, ele manda. */
+function mensTrialFallback(){
+  if(!mensTrialAte)
+    mensTrialAte=new Date(Date.now()+TRIAL_DIAS*86400000).toISOString();
+}
+/* estado do programa: nunca pagou = teste grátis de 29 dias até o
+   trial_ate guardado no servidor (programa_config, só a loja lê);
+   já pagou = vigência da mensalidade (assinaturas.vigencia_ate).
+   Dentro do prazo = teste/ativa; venceu há até 3 dias = tolerância com
+   faixa vermelha; passou da tolerância sem pagar = bloqueio total,
+   igual nos dois casos. */
 function mensEstado(){
-  if(!mensJaPagou||!mensVigenciaAte)return 'ativacao';
-  var vig=new Date(mensVigenciaAte).getTime();
-  if(isNaN(vig))return 'ativacao';
   var agora=Date.now();
-  if(agora<vig)return 'ativa';
-  if(agora<vig+MENS_TOLERANCIA_DIAS*86400000)return 'tolerancia';
+  if(mensJaPagou){
+    if(!mensVigenciaAte)return 'ativa';
+    var vig=new Date(mensVigenciaAte).getTime();
+    if(isNaN(vig))return 'ativa';
+    if(agora<vig)return 'ativa';
+    if(agora<vig+MENS_TOLERANCIA_DIAS*86400000)return 'tolerancia';
+    return 'bloqueada';
+  }
+  if(!mensTrialAte)return 'teste';
+  var fimTeste=new Date(mensTrialAte).getTime();
+  if(isNaN(fimTeste)||agora<fimTeste)return 'teste';
+  /* teste vencido só vira tolerância/bloqueio depois de conferir no
+     servidor que nunca houve pagamento — sem resposta, não bloqueia
+     ninguém no escuro */
+  if(!mensConferido)return 'teste';
+  if(agora<fimTeste+MENS_TOLERANCIA_DIAS*86400000)return 'tolerancia';
   return 'bloqueada';
 }
 function mensDiasTolerancia(){
-  var fim=new Date(mensVigenciaAte).getTime()+MENS_TOLERANCIA_DIAS*86400000;
+  var prazo=mensJaPagou?mensVigenciaAte:mensTrialAte;
+  var fim=new Date(prazo).getTime()+MENS_TOLERANCIA_DIAS*86400000;
   return Math.max(1,Math.min(MENS_TOLERANCIA_DIAS,Math.ceil((fim-Date.now())/86400000)));
 }
 function mensPaid(vigenciaAte,scroll){
@@ -2191,17 +2220,31 @@ function mensPaid(vigenciaAte,scroll){
   syncMensStrip();
   if(scroll!==false)$('mensSuccess').scrollIntoView({behavior:'smooth',block:'center'});
 }
-/* vigência guardada no servidor: recarregou, continua mostrando o vencimento.
-   É daqui que saem a faixa vermelha da tolerância e o bloqueio total:
-   só bloqueia quem já pagou e venceu há mais de 3 dias. Quem nunca pagou
-   vê só o convite pra ativar, sem bloqueio. */
+/* prazo guardado no servidor: recarregou, continua mostrando o vencimento.
+   Quem já pagou: vigência da mensalidade (assinaturas). Quem nunca pagou:
+   teste grátis até o trial_ate de programa_config (só a loja lê) — faixa
+   discreta com os dias restantes e a data da primeira mensalidade, botão
+   de pagar só faltando 3 dias ou menos. Venceu (teste ou mensalidade) e
+   passaram os 3 dias de tolerância sem pagar: bloqueio total. */
 function loadMensalidade(){
   if(!currentUser||currentUser.role!=='lojista'){
     document.body.classList.remove('mens-checking');
     return Promise.resolve();
   }
-  return restSelect('assinaturas','select=*&order=created_at.desc&limit=10').then(function(rows){
-    rows=rows||[];
+  var assinaturasP=restSelect('assinaturas','select=*&order=created_at.desc&limit=10')
+    .then(function(rows){return rows||[]},function(){return null});
+  var trialP=restSelect('programa_config','select=chave,valor&chave=eq.trial_ate&limit=1')
+    .then(function(rows){
+      var r=rows&&rows[0];
+      var valor=r?(r.valor||r.trial_ate||r.data||r.vencimento||''):'';
+      var d=valor?new Date(valor):null;
+      if(d&&!isNaN(d))mensTrialAte=d.toISOString();
+      else mensTrialFallback(); /* chave ainda não existe: teste começa hoje */
+    },function(){mensTrialFallback()}); /* tabela ainda não existe: idem */
+  return Promise.all([assinaturasP,trialP]).then(function(res){
+    var rows=res[0];
+    if(rows===null)return; /* sem resposta do servidor: não bloqueia ninguém no escuro */
+    mensConferido=true;
     var paga=null,aguardando=null;
     rows.forEach(function(r){
       if(r.status==='pago'&&!paga)paga=r;
@@ -2243,14 +2286,44 @@ function loadMensalidade(){
         mensButtonIdle();
         return;
       }
+      mensJaPagou=true;
+      mensSetStatus('<b>Site ativo.</b> Mensalidade paga — o próximo vencimento aparece aqui assim que o servidor confirmar a vigência.',true);
+      mensButtonIdle();
+      return;
     }
     if(temAguardando){
-      mensSetStatus('<b>Pix da mensalidade aguardando pagamento</b> (referência '+esc(aguardando.referencia)+
+      mensSetStatus('<b>Pix da '+(mensJaPagou?'mensalidade':'primeira mensalidade')+
+        ' aguardando pagamento</b> (referência '+esc(aguardando.referencia)+
         '). Se já pagou, toca em Continuar pagamento pra conferir; senão gera um novo.');
       mensButtonIdle();
+      return;
     }
-  }).catch(function(){/* sem resposta do servidor: não bloqueia ninguém no escuro */})
-  .then(function(){
+    if(mensJaPagou){mensButtonIdle();return}
+    /* nunca pagou: teste grátis — status discreto, sem convite pra ativar */
+    var estadoTeste=mensEstado(),diasTeste=mensTrialDiasRestantes();
+    var primeiraEm=esc(fmtDiaMes(mensTrialAte));
+    if(estadoTeste==='tolerancia'){
+      var restamTeste=mensDiasTolerancia();
+      mensSetStatus('<b>Teste grátis vencido.</b> '+
+        'Você está nos 3 dias de tolerância: <b>pague a primeira mensalidade antes que o site bloqueie</b> — '+
+        (restamTeste===1?'falta 1 dia':'faltam '+restamTeste+' dias')+
+        '. Passou disso, o painel fecha e só fica a tela de pagamento.');
+    }else if(estadoTeste==='bloqueada'){
+      mensSetStatus('<b>Site bloqueado.</b> O teste grátis venceu'+
+        ' e os 3 dias de tolerância acabaram. <b>Pague a primeira mensalidade pra desbloquear</b> — '+
+        'pedidos, peças e técnicos voltam assim que o Pix confirmar.');
+    }else if(diasTeste!=null&&diasTeste>3){
+      mensSetStatus('<b>Teste grátis ativo.</b> <b>'+diasTeste+' dias restantes</b> — '+
+        'a primeira mensalidade de '+money(MENS_VALOR)+' só vence em <b>'+primeiraEm+'</b>. '+
+        'Sem pressa: o botão de pagar aparece quando faltarem 3 dias.',true);
+    }else{
+      mensSetStatus('<b>Teste grátis acabando.</b> '+
+        (diasTeste===1?'<b>Falta 1 dia</b>':diasTeste!=null&&diasTeste>0?'<b>Faltam '+diasTeste+' dias</b>':'<b>Vence hoje</b>')+
+        ' — a primeira mensalidade de '+money(MENS_VALOR)+' vence em <b>'+primeiraEm+'</b>. '+
+        'Paga agora pra seguir sem interrupção.');
+    }
+    mensButtonIdle();
+  }).then(function(){
     document.body.classList.remove('mens-checking');
     syncMensStrip();
   });
@@ -2383,12 +2456,12 @@ $('mensClose').onclick=function(){
       'toca em Continuar pagamento pra ver o QR de novo e desbloquear.');
   }else if(estado==='tolerancia'){
     var restam=mensDiasTolerancia();
-    mensSetStatus('<b>Pague antes que o site bloqueie</b> — '+
+    mensSetStatus('<b>'+(mensJaPagou?'Pague':'Pague a primeira mensalidade')+' antes que o site bloqueie</b> — '+
       (restam===1?'falta 1 dia':'faltam '+restam+' dias')+
       ' de tolerância. O Pix ficou gerado: toca em Continuar pagamento pra ver o QR de novo.');
   }else{
-    mensSetStatus('<b>Pix da mensalidade gerado e aguardando.</b> '+
-      'Toca em Continuar pagamento pra ver o QR de novo — os 29 dias liberam quando o Pix confirmar.');
+    mensSetStatus('<b>Pix da '+(mensJaPagou?'mensalidade':'primeira mensalidade')+' gerado e aguardando.</b> '+
+      'Toca em Continuar pagamento pra ver o QR de novo — os próximos 29 dias liberam quando o Pix confirmar.');
   }
   mensButtonIdle();
 };
@@ -2399,59 +2472,68 @@ $('mensCopy').onclick=function(){
     'Não consegui copiar — o código já está selecionado, segura nele pra copiar.');
 };
 
-/* faixa da mensalidade no topo do painel, discreta: ativa com mais de
-   3 dias é só "Site ativo · X dias restantes (até DD/MM)", SEM botão.
-   Com 3 dias ou menos aparece o botão de renovar + aviso. Nunca pagou:
-   convite pra ativar. Vencida dentro dos 3 dias de tolerância: faixa
-   VERMELHA bem na frente, pedindo pra pagar antes de bloquear. Passou
-   da tolerância: bloqueio total — só sobra a tela de pagamento. */
+/* faixa no topo do painel, discreta: teste grátis ou mensalidade ativa
+   com mais de 3 dias é só o prazo ("Teste grátis · X dias restantes ·
+   primeira mensalidade em DD/MM" / "Site ativo · X dias restantes (até
+   DD/MM)"), SEM botão. Faltando 3 dias ou menos aparece o botão de pagar
+   a primeira mensalidade / renovar. Venceu dentro dos 3 dias de
+   tolerância: faixa VERMELHA bem na frente. Passou da tolerância sem
+   pagar: bloqueio total — só sobra a tela de pagamento. */
 function syncMensStrip(){
   var t=$('mensStripText'),b=$('mensStripBtn'),dot=$('mensStripDot'),
       title=$('mensStripTitle'),strip=$('mensStrip');
   if(!t||!b||!dot)return;
   var dias=mensDiasRestantes();
+  var diasTeste=mensTrialDiasRestantes();
   var estado=mensEstado();
-  var pago=mensCharge&&mensCharge.status==='pago';
   var aguardando=mensCharge&&mensCharge.status==='aguardando_pagamento';
   var conferindo=document.body.classList.contains('mens-checking');
   /* bloqueio total vale pra tela inteira, não só pro painel: fechar o
      modal de pagamento volta pra tela bloqueada, nunca pro painel */
   document.body.classList.toggle('mens-blocked',estado==='bloqueada');
   if(strip)strip.classList.toggle('grace',estado==='tolerancia'||estado==='bloqueada');
-  dot.classList.toggle('ok',estado==='ativa'&&dias!=null&&dias>0);
+  dot.classList.toggle('ok',(estado==='ativa'&&dias!=null&&dias>0)||
+    (estado==='teste'&&diasTeste!=null&&diasTeste>3));
   var closeBtn=$('mensClose');
   if(closeBtn)closeBtn.textContent=estado==='bloqueada'?'Voltar':'Fechar e pagar depois';
   if(estado==='bloqueada'){
     var bt=$('mensBlockedText'),bp=$('mensBlockedPay');
-    if(bt)bt.innerHTML='A mensalidade venceu e os '+
-      '<b>3 dias de tolerância</b> acabaram. <b>Pague pra desbloquear</b> — pedidos, peças e '+
-      'técnicos voltam assim que o Pix confirmar.';
+    if(bt)bt.innerHTML=(mensJaPagou
+      ?'A mensalidade venceu e os <b>3 dias de tolerância</b> acabaram. <b>Pague pra desbloquear</b>'
+      :'O <b>teste grátis</b> venceu e os <b>3 dias de tolerância</b> acabaram. <b>Pague a primeira mensalidade pra desbloquear</b>')+
+      ' — pedidos, peças e técnicos voltam assim que o Pix confirmar.';
     if(bp)bp.textContent=aguardando
       ?'Continuar pagamento pra desbloquear'
-      :'Pagar pra desbloquear · '+money(MENS_VALOR);
+      :(mensJaPagou?'Pagar pra desbloquear · ':'Pagar primeira mensalidade pra desbloquear · ')+money(MENS_VALOR);
   }
   if(title)title.textContent=
-    estado==='tolerancia'?'Pague antes que o site bloqueie':
+    estado==='tolerancia'?(mensJaPagou?'Pague antes que o site bloqueie':'Pague a primeira mensalidade'):
     estado==='bloqueada'?'Site bloqueado':
-    estado==='ativa'?'Site ativo':'Mensalidade do programa';
-  /* botão de pagamento só perto do vencimento (3 dias ou menos),
-     na tolerância/vencida, ou pra ativar quem nunca pagou */
+    estado==='ativa'?'Site ativo':'Teste grátis';
+  /* botão de pagamento só perto do vencimento (3 dias ou menos) ou na
+     tolerância/bloqueio; no teste e na ativa com folga, faixa sem botão
+     (no modal idem, salvo Pix já gerado aguardando) */
   b.hidden=false;
   var mb=$('btnMensalidade');
-  if(mb)mb.hidden=(estado==='ativa'&&dias!=null&&dias>3);
-  if(conferindo&&estado==='ativacao'){
-    t.textContent='Conferindo a mensalidade…';b.hidden=true;
+  if(mb)mb.hidden=!aguardando&&((estado==='ativa'&&dias!=null&&dias>3)||
+    (estado==='teste'&&diasTeste!=null&&diasTeste>3));
+  if(conferindo&&estado==='teste'){
+    t.textContent='Conferindo o teste grátis…';b.hidden=true;
   }else if(estado==='tolerancia'){
     var restam=mensDiasTolerancia();
-    t.innerHTML='Mensalidade vencida · '+(restam===1
+    t.innerHTML=(mensJaPagou?'Mensalidade vencida':'Teste grátis vencido')+' · '+(restam===1
       ?'<b>falta 1 dia</b> de tolerância':'<b>faltam '+restam+' dias</b> de tolerância');
     b.disabled=!!mensGenerating;b.textContent=mensGenerating?'Gerando…':'Pagar agora';
   }else if(estado==='bloqueada'){
-    t.innerHTML='Mensalidade vencida · <b>pague pra desbloquear</b>';
+    t.innerHTML=(mensJaPagou?'Mensalidade vencida':'Teste grátis vencido')+' · <b>pague pra desbloquear</b>';
     b.disabled=!!mensGenerating;b.textContent=mensGenerating?'Gerando…':'Pagar agora';
   }else if(estado==='ativa'&&dias!=null&&dias>3){
     t.innerHTML=dias+' dias restantes'+
       (mensVigenciaAte?' (até '+esc(fmtDiaMes(mensVigenciaAte))+')':'');
+    b.hidden=true;
+  }else if(estado==='teste'&&diasTeste!=null&&diasTeste>3){
+    t.innerHTML=diasTeste+' dias restantes · primeira mensalidade em '+
+      esc(fmtDiaMes(mensTrialAte));
     b.hidden=true;
   }else if(mensGenerating){
     t.textContent='Gerando o Pix…';b.disabled=true;b.textContent='Gerando…';
@@ -2460,13 +2542,19 @@ function syncMensStrip(){
       (mensVigenciaAte?' (até '+esc(fmtDiaMes(mensVigenciaAte))+')':'')+
       ' · renova pra não parar';
     b.disabled=false;b.textContent='Renovar';
+  }else if(estado==='teste'&&diasTeste!=null){
+    t.innerHTML=(diasTeste>0
+      ?'<b>'+diasTeste+(diasTeste===1?' dia restante':' dias restantes')+'</b>'
+      :'<b>Primeira mensalidade vencendo</b>')+
+      ' · primeira mensalidade em '+esc(fmtDiaMes(mensTrialAte));
+    b.disabled=false;b.textContent='Pagar primeira mensalidade';
   }else if(aguardando){
     t.innerHTML='<b>Pix aguardando pagamento</b> · '+money(mensCharge.total);
     b.disabled=false;b.textContent='Continuar';
   }else{
-    /* nunca pagou: convite pra ativar, sem bloqueio */
-    t.innerHTML='<b>Ative o programa</b> · '+money(MENS_VALOR)+' por 29 dias';
-    b.disabled=false;b.textContent='Pagar';
+    /* ainda conferindo o prazo no servidor: só a faixa, sem botão */
+    t.textContent=TRIAL_DIAS+' dias pra usar sem pagar';
+    b.hidden=true;
   }
 }
 $('mensStripBtn').onclick=function(){
@@ -2998,8 +3086,9 @@ function enterCatalog(user){
 function enterAdmin(){
   document.body.classList.remove('locked');
   document.body.classList.add('admin-screen');
-  /* confere a vigência no servidor antes de mostrar o painel: quem passou
-     da tolerância cai direto na tela de pagamento, sem ver o painel */
+  /* confere o prazo no servidor antes de mostrar o painel (teste grátis
+     ou vigência): quem passou da tolerância cai direto na tela de
+     pagamento, sem ver o painel */
   document.body.classList.add('mens-checking');
   window.scrollTo(0,0);
   renderAdminLoading();
@@ -3012,11 +3101,11 @@ function enterAdmin(){
 }
 function logout(msg){
   ['mensModal','settingsModal','addPartModal','ownerPassModal','profileModal','pixModal','doneModal','myOrdersModal','infoModal','passModal','baixaModal'].forEach(function(id){closeModal($(id))});
-  stopMensPolling();stopMensQrRetry();mensGenerating=false;mensCharge=null;mensVigenciaAte=null;mensJaPagou=false;
+  stopMensPolling();stopMensQrRetry();mensGenerating=false;mensCharge=null;mensVigenciaAte=null;mensJaPagou=false;mensTrialAte=null;mensConferido=false;
   stopPixPolling();stopPixQrRetry();pixGenerating=false;pixCharge=null;pixSig='';pixQrOk=false;
   document.body.classList.remove('mens-blocked','mens-checking');
   $('mensSuccess').hidden=true;$('mensPixPanel').hidden=true;mensHideError();
-  mensSetStatus('<b>Pronta pra ativar.</b> Toca em Pagar mensalidade, escaneia o QR no app do banco e autoriza — assim que o Pix confirmar, os 29 dias são liberados.');
+  mensSetStatus('<b>Teste grátis ativo.</b> Usa o sistema sem pagar nada por enquanto — a primeira mensalidade só vence no fim dos 29 dias de teste.');
   mensButtonIdle();
   currentUser=null;pendingUser=null;completingProfile=false;
   clearLocalUserData();
