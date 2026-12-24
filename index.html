@@ -965,7 +965,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
   <p class="what">Peças no atacado</p>
   <div class="status">
     <span><i class="dot"></i> Atendimento pelo WhatsApp</span>
-    <span>Motoboy <b>R$ 5</b></span>
+    <span>Entrega ou retirada</span>
     <span>Grátis acima de <b>R$ 100</b></span>
     <span>Av. Brasil, 95 · <a href="tel:+5594981297103">(94) 98129-7103</a></span>
   </div>
@@ -1022,7 +1022,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
 <div class="cartbar empty-bar" id="cartbar">
   <div class="cartbar-in">
     <div class="cb-info">
-      <p class="cb-line" id="cbLine">Carrinho vazio · motoboy <b>R$ 5,00</b> · grátis acima de R$ 100</p>
+      <p class="cb-line" id="cbLine">Carrinho vazio</p>
       <p class="cb-total" id="cbTotal">R$ 0,00</p>
       <div class="progress" id="cbProgWrap" hidden><i id="cbProg" style="width:0%"></i></div>
     </div>
@@ -1046,7 +1046,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <section class="sec">
       <h3>Como recebe</h3>
       <div class="seg" id="deliverySeg">
-        <button data-mode="motoboy" class="on">Motoboy<small>Taxa R$ 5,00 · grátis acima de R$ 100 em peças</small></button>
+        <button data-mode="motoboy" class="on">Entrega<small>Receber no teu endereço</small></button>
         <button data-mode="retirada">Retirar no balcão<small>Sem taxa · pronto em ~15 min</small></button>
       </div>
     </section>
@@ -1086,7 +1086,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
 
       <div class="pay-panel" id="panelPix" hidden>
         <p>Ao fechar, aparece um <b>QR Code Pix</b> (com copia e cola) do valor das peças. Tu escaneia e <b>autoriza no app do teu banco</b> — é um pagamento único, feito por ti: <b>nada é debitado automaticamente</b> e não fica nenhum débito recorrente na tua conta.</p>
-        <p id="pixFeeHint" style="margin-top:8px" hidden>A taxa do motoboy (<b>R$ 5,00</b>) não entra no Pix: tu paga ela <b>na entrega</b>, em dinheiro ou cartão.</p>
+        <p id="pixFeeHint" style="margin-top:8px" hidden></p>
       </div>
 
       <div class="pay-panel" id="panelPessoal">
@@ -1118,7 +1118,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <section class="sec">
       <h3>Resumo</h3>
       <div class="sum-row"><span>Peças</span><b id="sumSub">R$ 0,00</b></div>
-      <div class="sum-row"><span id="sumFeeLbl">Motoboy</span><b id="sumFee">R$ 5,00</b></div>
+      <div class="sum-row"><span id="sumFeeLbl">Entrega</span><b id="sumFee">Sem taxa</b></div>
       <div class="sum-total"><span>Total</span><b id="sumTotal">R$ 0,00</b></div>
       <p class="free-hint" id="freeHint" hidden></p>
     </section>
@@ -1153,7 +1153,7 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <p class="lead">Escaneia o QR ou usa o copia e cola no app do teu banco e autoriza o pagamento. É <b>um pagamento único, feito por ti</b> — nada sai da tua conta sozinho. Assim que confirmar, esta tela mostra <b>PAGO</b>.</p>
     <div class="qr" id="pixQrBox"><img id="pixQrImg" alt="QR Code Pix do pedido" hidden><span class="qr-loading" id="pixQrLoading"><i aria-hidden="true"></i><span id="pixQrLoadingTxt">Gerando Pix…</span></span></div>
     <p class="pix-amount">Pedido <span id="pixOrderRef"></span> · peças<b id="pixTotal">R$ 0,00</b></p>
-    <p class="lead center" id="pixFeeNote" hidden style="margin-top:6px">A taxa do motoboy (R$ 5,00) tu paga na entrega.</p>
+    <p class="lead center" id="pixFeeNote" hidden style="margin-top:6px"></p>
     <div class="copybox">
       <input id="pixCode" readonly aria-label="Código Pix copia e cola do pedido">
       <button id="pixCopy" type="button">Copiar</button>
@@ -1181,11 +1181,11 @@ body.mens-blocked .mens-blocked-screen{display:flex;align-items:center;justify-c
     <h2>Como funciona</h2>
     <ul class="info-list">
       <li><b>Preços de atacado</b> só pra técnico cadastrado e aprovado pela loja.</li>
-      <li><b>Pix:</b> ao fechar, aparece um QR Code (com copia e cola) e tu autoriza no app do teu banco — pagamento único, sem débito automático. A taxa do motoboy, quando houver, é paga na entrega.</li>
+      <li><b>Pix:</b> ao fechar, aparece um QR Code (com copia e cola) e tu autoriza no app do teu banco — pagamento único, sem débito automático.</li>
       <li><b>Pagamento pessoal:</b> dinheiro ou cartão (maquininha), na entrega do motoboy ou na retirada no balcão.</li>
       <li><b>Reserva de estoque:</b> ao fechar o pedido, as peças saem do estoque e ficam reservadas no teu nome por <b>24h</b>. Passou disso sem buscar/pagar, o pedido encerra sozinho e o estoque volta.</li>
       <li><b>Cancelamento:</b> tu pode cancelar em <b>Meus pedidos</b> enquanto não recebeu/pagou — o estoque reservado volta na hora. A loja também pode cancelar pelo painel.</li>
-      <li><b>Motoboy:</b> taxa de R$ 5, grátis acima de R$ 100 em peças. <b>Retirada:</b> no balcão, Av. Brasil, 95, pronta em ~15 min depois de confirmar com a loja.</li>
+      <li><b>Entrega:</b> no teu endereço, sem taxa. <b>Retirada:</b> no balcão, Av. Brasil, 95, pronta em ~15 min depois de confirmar com a loja.</li>
       <li><b>Horário e garantia das peças:</b> confirma direto com a loja no WhatsApp <a href="tel:+5594981297103" style="color:var(--blue);font-weight:700">(94) 98129-7103</a> antes de fechar — cada peça tem sua condição.</li>
     </ul>
     <button class="ghost" id="infoClose" type="button">Fechar</button>
@@ -1392,7 +1392,7 @@ var IMG = {
 };
 var CAT_IMG = {'telas':'telas','baterias':'baterias','conectores de carga':'conectores',
   'conectores':'conectores','cameras':'cameras','tampas traseiras':'tampas','tampas':'tampas','flex':'flex'};
-var FEE = 5, FREE_FROM = 100;
+var FEE = 0, FREE_FROM = 0; /* entrega sem taxa (2026-12-24): custo na porcentagem das peças */
 
 var PARTS = [];            /* peças vindas do servidor */
 var partsLoaded = false;
@@ -1817,13 +1817,13 @@ function renderCart(){
   $('cartbar').classList.toggle('empty-bar',t.count===0);
   $('cbBadge').hidden=t.count===0;$('cbBadge').textContent=t.count;
   if(t.count===0){
-    $('cbLine').innerHTML='Motoboy <b>R$ 5</b> · grátis acima de R$ 100';
+    $('cbLine').innerHTML='Entrega ou retirada no balcão';
     $('cbTotal').textContent=money(0);$('cbProgWrap').hidden=true;
   }else{
-    var feeTxt=state.mode==='retirada'?'retirada no balcão':(t.free?'motoboy <b>GRÁTIS</b>':'motoboy <b>'+money(t.fee)+'</b>');
+    var feeTxt=state.mode==='retirada'?'retirada no balcão':'entrega';
     $('cbLine').innerHTML=t.count+(t.count===1?' peça':' peças')+' · '+money(t.sub)+' + '+feeTxt;
-    $('cbTotal').innerHTML=money(t.total)+(t.free?' <small>frete grátis</small>':'');
-    $('cbProgWrap').hidden=state.mode!=='motoboy';
+    $('cbTotal').innerHTML=money(t.total);
+    $('cbProgWrap').hidden=true;
     $('cbProg').style.width=Math.min(100,t.sub/FREE_FROM*100)+'%';
   }
   $('secCount').textContent=t.count?('· '+t.count+(t.count===1?' item':' itens')):'';
@@ -1839,12 +1839,11 @@ function renderCart(){
   }).join(''):'<p style="color:var(--mut);font-size:14px;line-height:1.5">Nenhuma peça ainda. Pesquisa o modelo do aparelho que tá na bancada e adiciona aqui.</p>';
 
   $('sumSub').textContent=money(t.sub);
-  $('sumFeeLbl').textContent=state.mode==='retirada'?'Retirada no balcão':'Motoboy';
-  $('sumFee').innerHTML=state.mode==='retirada'?'<span class="free">Sem taxa</span>'
-    :(t.free?'<span class="free">GRÁTIS</span>':money(t.fee));
+  $('sumFeeLbl').textContent=state.mode==='retirada'?'Retirada no balcão':'Entrega';
+  $('sumFee').innerHTML='<span class="free">Sem taxa</span>';
   $('sumTotal').textContent=money(t.total);
   var hint=$('freeHint');
-  if(state.mode==='motoboy'&&t.count){
+  if(false){
     hint.hidden=false;
     if(t.free){hint.className='free-hint done';hint.textContent='Frete grátis liberado — passou de '+money(FREE_FROM)+' em peças.'}
     else{hint.className='free-hint';hint.textContent='Faltam '+money(FREE_FROM-t.sub)+' em peças pro motoboy sair grátis.'}
@@ -2658,7 +2657,7 @@ function encerrarVencidos(){
    O servidor (checkout-pix) confere preço/estoque, grava o pedido como
    aguardando_pagamento e devolve QR/copia-e-cola do valor das peças.
    O técnico autoriza no app do banco dele — pagamento único, sem débito
-   automático. A taxa do motoboy, quando houver, é paga na entrega.
+   automático.
    Confirmou, o servidor marca pago e baixa o estoque. */
 var pixCharge=null;   /* {pedido_id,total,qr_code,qr_code_base64,status} */
 var pixPaid=false, pixTimer=null, pixChecking=false, pixGenerating=false, pixSig='';
